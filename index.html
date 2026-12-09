@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Training Tracker</title>
-<meta name="claude:search" content="A personal daily training and meal tracker app. It picks today's workout from a four-day upper/lower split, shows an animated figure demonstrating each exercise with form tips, lets you log weight and reps per set with a rest timer, and lists the day's cardio and lunch and dinner portions. Progress charts track morning weight, waist and weekly workouts, like a fitness app or gym log.">
+<meta name="claude:search" content="A personal daily training and meal tracker app. It picks today's workout from a four-day upper/lower split, shows an animated figure demonstrating each exercise with form tips, lets you log weight and reps per set with a rest timer, and lists the day's cardio, protein shakes, and lunch and dinner portions. Progress charts track morning weight, waist and weekly workouts, like a fitness app or gym log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -177,17 +177,21 @@ const DAYS=[
  {d:'Friday',w:'LB',c:20,l:'salmon',dn:'base',menu:'Salmon lunch, base dinner'},
  {d:'Saturday',w:null,c:35,l:'lentil',dn:'base',menu:'Chicken with rice and lentils, base dinner'}
 ];
-const LUNCH_BASE=[['Marinated skinless chicken breast','180 g cooked'],['Rice','300 g cooked'],['Green / string beans','200 g cooked'],['Mixed greens + cherry tomatoes','200 g'],['Guacamole','75 g'],['Olive oil (marinade, cooking, dressing)','10 g'],['Fortified oat milk','240 mL']];
-const DINNER_BASE=[['Liquid egg whites','250 g raw'],['Whole eggs','2 large'],['Mushrooms','150 g raw'],['Arugula','50 g'],['Sourdough bread','120 g'],['Olive oil','10 g'],['Plain nonfat Greek yogurt','170 g'],['Blueberries + raspberries','150 g'],['Banana','1 medium'],['Walnuts','20 g']];
+// Nutrition (estimates; whey assumed ~120 kcal and 24 g protein per scoop: check your label)
+const NUT={day:{kcal:'2,260',p:145,c:265,f:75,fib:30},am:{kcal:240,p:48},lunch:{kcal:'1,050',p:39},pm:{kcal:120,p:24},dinner:{kcal:855,p:34}};
+const LUNCH_BASE=[['Marinated skinless chicken breast','60 g cooked'],['Rice','375 g cooked'],['Green / string beans','150 g cooked'],['Mixed greens + cherry tomatoes','200 g'],['Guacamole','100 g'],['Olive oil (marinade, cooking, dressing)','10 g'],['Fortified oat milk','240 mL']];
+const DINNER_BASE=[['Whole eggs','2 large'],['Mushrooms','150 g raw'],['Arugula','50 g'],['Sourdough bread','100 g'],['Olive oil','10 g'],['Blueberries + raspberries','150 g'],['Banana','1 medium'],['Walnuts','20 g']];
+const SHAKE_AM={items:[['Whey protein','2 scoops'],['Water','300–400 mL']],note:'Your morning protein. Shake and go.'};
+const SHAKE_PM={items:[['Whey protein','1 scoop'],['Water','250–300 mL']],note:'Right after lifting on gym days, or with dinner on other days.'};
 function lunch(v){
- if(v==='salmon')return{items:[['Salmon','250 g cooked'],...LUNCH_BASE.slice(1,4),LUNCH_BASE[6]],note:'Salmon day: skip the guacamole and oil. Cook with lemon, herbs and spices.'};
- if(v==='lentil')return{items:[LUNCH_BASE[0],['Rice','210 g cooked'],['Lentils','100 g cooked'],...LUNCH_BASE.slice(2)],note:'Rice-and-lentil swap adds protein and fibre. Go easy if lentils are new to you.'};
+ if(v==='salmon')return{items:[['Salmon','85 g cooked'],...LUNCH_BASE.slice(1,5),LUNCH_BASE[6]],note:'Salmon day: salmon replaces the chicken and you skip the olive oil. Cook with lemon, herbs and spices.'};
+ if(v==='lentil')return{items:[LUNCH_BASE[0],['Rice','265 g cooked'],['Lentils','100 g cooked'],...LUNCH_BASE.slice(2)],note:'Rice-and-lentil swap adds protein and fibre. Go easy if lentils are new to you.'};
  if(v==='season')return{items:LUNCH_BASE,note:'Same portions, new flavour: try lemon-garlic, chili, or different vegetables.'};
  return{items:LUNCH_BASE,note:'Weigh chicken and rice after cooking. Count any extra marinade calories.'};
 }
 function dinner(v){
- if(v==='sausage')return{items:[DINNER_BASE[0],['Chicken sausage','1 serving (140–180 kcal, 12 g+ protein)'],...DINNER_BASE.slice(2)],note:'Check the label: sausage sizes vary a lot.'};
- return{items:DINNER_BASE,note:'Omelette from the egg whites, eggs and mushrooms. Sourdough and arugula on the side, then the yogurt bowl.'};
+ if(v==='sausage')return{items:[['Chicken sausage','1 serving (140–180 kcal, ~12 g protein)'],...DINNER_BASE.slice(1)],note:'Sausage replaces the 2 eggs tonight. Check the label: sizes vary a lot.'};
+ return{items:DINNER_BASE,note:'Omelette from the eggs and mushrooms, sourdough and arugula on the side, then berries, banana and walnuts for dessert.'};
 }
 // ================= Movement demos =================
 // Side-view stick figure, facing right. Angles in degrees from straight down; 90 = forward, 180 = up, -90 = back.
@@ -360,9 +364,9 @@ function renderToday(){
  let meta='';
  if(D.w)meta=`<span class="pill">${W[D.w].ex.length} exercises</span><span class="pill">≈ ${intro(view)?'45':'60'} min lifting</span><span class="pill">+ ${D.c} min cardio</span>`;
  else meta=D.c?`<span class="pill">${D.c} min cardio</span><span class="pill">No lifting</span>`:`<span class="pill">Recovery day</span><span class="pill">Easy walk if you like</span>`;
- const meals=(r.lunch?1:0)+(r.dinner?1:0);
+ const meals=['shakeAM','lunch','shakePM','dinner'].filter(k=>r[k]).length;
  let h=weekStrip()+`<section class="hero"><div><p class="sub">${esc(dateTxt)}</p><h1>${D.w?W[D.w].n:D.c?'Cardio day':'Rest day'}</h1><div class="meta">${meta}</div></div>
- ${p?ring(p.ok,p.tot,'sets'):ring(meals+(D.c&&r.cardio?1:0),D.c?3:2,'done')}</section>`;
+ ${p?ring(p.ok,p.tot,'sets'):ring(meals+(D.c&&r.cardio?1:0),D.c?5:4,'done')}</section>`;
  if(wk<1)h+=`<div class="hint"><i>!</i><span>This is before your start date. You can change it on the Plan tab.</span></div>`;
  if(D.w){
   h+=`<div class="hint"><i>i</i><span>${intro(view)?'<b>Intro weeks:</b> exercises with 3 sets are cut to 2. Stop each set with 3–4 good reps left.':'<b>Effort:</b> finish most sets with 1–3 good reps left. Keep your technique tidy.'} Warm up 5–8 min, then a couple of light practice sets.</span></div>
@@ -388,8 +392,8 @@ function renderToday(){
  const L=lunch(D.l),N=dinner(D.dn);
  const meal=(k,t,M,kc,pr)=>`<div class="card${r[k]?' on':''}"><div class="row"><button class="big" data-tog="${k}" aria-pressed="${!!r[k]}" aria-label="${t} eaten">✓</button><div><p class="ctitle">${t}</p><div class="macros"><span class="tag">${kc} kcal</span><span class="tag">${pr} g protein</span></div></div></div>
  <ul class="food">${M.items.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul><p class="tip">${M.note}</p></div>`;
- h+=`<h2 id="s-meals">Meals <small>${D.menu}</small></h2>${meal('lunch','Lunch · 12–1 pm',L,'1,125',74)}${meal('dinner','Dinner · 7–8 pm',N,'1,150',82)}
- <p class="tip" style="text-align:center">Day total ≈ 2,300 kcal · 156 g protein · 257 g carbs · 73 g fat · 34 g fibre</p>
+ h+=`<h2 id="s-meals">Meals <small>${D.menu}</small></h2>${meal('shakeAM','Morning shake',SHAKE_AM,NUT.am.kcal,NUT.am.p)}${meal('lunch','Lunch · 12–1 pm',L,NUT.lunch.kcal,NUT.lunch.p)}${meal('shakePM',D.w?'Post-workout shake':'Evening shake',SHAKE_PM,NUT.pm.kcal,NUT.pm.p)}${meal('dinner','Dinner · 7–8 pm',N,NUT.dinner.kcal,NUT.dinner.p)}
+ <p class="tip" style="text-align:center">Day total ≈ ${NUT.day.kcal} kcal · ${NUT.day.p} g protein (72 g from whey) · ${NUT.day.c} g carbs · ${NUT.day.f} g fat · ~${NUT.day.fib} g fibre</p>
  <h2 id="s-check">Check-in</h2>
  <div class="card grid2"><div class="field"><label for="wt">Morning weight (kg)</label><input id="wt" inputmode="decimal" type="number" step="0.1" data-body="weight" value="${r.weight??''}" placeholder="Before eating"></div>
  <div class="field"><label for="ws">Waist (cm) · weekly</label><input id="ws" inputmode="decimal" type="number" step="0.1" data-body="waist" value="${r.waist??''}" placeholder="Relaxed, normal exhale"></div>
@@ -466,10 +470,10 @@ function renderPlan(){
  const rows=[1,2,3,4,5,6,0].map(i=>DAYS[i]);
  const seen=new Set(),lib=[];for(const k of ['A','LA','B','LB'])for(const id of W[k].ex)if(!seen.has(EX[id].p)){seen.add(EX[id].p);lib.push(id)}
  return`<h1>Your plan</h1><p class="sub">26 · 5′9″ · 78 kg · lose fat and build muscle</p>
- <div class="stats"><div class="stat"><div class="v">2,300</div><div class="l">kcal a day</div></div><div class="stat"><div class="v">160 g</div><div class="l">protein (150–170)</div></div><div class="stat"><div class="v">~70 g</div><div class="l">fat</div></div><div class="stat"><div class="v">255 g</div><div class="l">carbs · 30–35 g fibre</div></div></div>
+ <div class="stats"><div class="stat"><div class="v">${NUT.day.kcal}</div><div class="l">kcal a day</div></div><div class="stat"><div class="v">${NUT.day.p} g</div><div class="l">protein · 72 g from 3 scoops whey</div></div><div class="stat"><div class="v">~${NUT.day.f} g</div><div class="l">fat</div></div><div class="stat"><div class="v">${NUT.day.c} g</div><div class="l">carbs · ~${NUT.day.fib} g fibre</div></div></div>
  <h2>Your week</h2><div class="card"><table class="stack"><thead><tr><th>Day</th><th>Lifting</th><th>Cardio</th><th>Menu</th></tr></thead><tbody>${rows.map(d=>`<tr><td><b>${d.d}</b></td><td>${d.w?W[d.w].n:'None'}</td><td class="num">${d.c?d.c+' min':'Walk'}</td><td>${d.menu}</td></tr>`).join('')}</tbody></table></div>
  <p class="tip">Lifting days take about 70–95 min including cardio. These pull-ups and push-ups replace your daily 50/50 routine.</p>
- <h2>Daily rhythm</h2><div class="card"><table><tbody><tr><td class="num"><b>12–1 pm</b></td><td>Lunch</td></tr><tr><td class="num"><b>4–5:15 pm</b></td><td>Lift, then cardio (lifting days)</td></tr><tr><td class="num"><b>7–8 pm</b></td><td>Dinner with the yogurt–fruit bowl</td></tr></tbody></table></div>
+ <h2>Daily rhythm</h2><div class="card"><table><tbody><tr><td class="num"><b>Morning</b></td><td>Shake: 2 scoops whey</td></tr><tr><td class="num"><b>12–1 pm</b></td><td>Lunch</td></tr><tr><td class="num"><b>4–5:15 pm</b></td><td>Lift, then cardio (lifting days)</td></tr><tr><td class="num"><b>After lifting</b></td><td>Shake: 1 scoop whey (with dinner on rest days)</td></tr><tr><td class="num"><b>7–8 pm</b></td><td>Dinner with the fruit-and-walnut bowl</td></tr></tbody></table></div>
  <h2>How to progress</h2><div class="card">
  <p class="rule"><b>Weeks 1–2:</b> any exercise listed at 3 sets is done as 2. Leave 3–4 good reps in reserve while you learn the moves.</p>
  <p class="rule"><b>After that:</b> build to the full sets if you recover well. Finish most sets with 1–3 reps left.</p>
