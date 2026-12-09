@@ -175,23 +175,23 @@ const DAYS=[
  {d:'Wednesday',w:null,c:35,l:'season',dn:'base',menu:'Base menu, new seasoning or veg'},
  {d:'Thursday',w:'B',c:20,l:'base',dn:'sausage',menu:'Base lunch, chicken sausage dinner'},
  {d:'Friday',w:'LB',c:20,l:'salmon',dn:'base',menu:'Salmon lunch, base dinner'},
- {d:'Saturday',w:null,c:35,l:'lentil',dn:'base',menu:'Chicken with rice and lentils, base dinner'}
+ {d:'Saturday',w:null,c:35,l:'lentil',dn:'base',menu:'Lentil and rice lunch, base dinner'}
 ];
 // Nutrition (estimates; whey assumed ~120 kcal and 24 g protein per scoop: check your label)
-const NUT={day:{kcal:'2,260',p:145,c:265,f:75,fib:30},am:{kcal:240,p:48},lunch:{kcal:'1,050',p:39},pm:{kcal:120,p:24},dinner:{kcal:855,p:34}};
-const LUNCH_BASE=[['Marinated skinless chicken breast','60 g cooked'],['Rice','375 g cooked'],['Green / string beans','150 g cooked'],['Mixed greens + cherry tomatoes','200 g'],['Guacamole','100 g'],['Olive oil (marinade, cooking, dressing)','10 g'],['Fortified oat milk','240 mL']];
-const DINNER_BASE=[['Whole eggs','2 large'],['Mushrooms','150 g raw'],['Arugula','50 g'],['Sourdough bread','100 g'],['Olive oil','10 g'],['Blueberries + raspberries','150 g'],['Banana','1 medium'],['Walnuts','20 g']];
+const NUT={day:{kcal:'2,260',p:130,c:282,f:73,fib:30},am:{kcal:240,p:48},lunch:{kcal:'1,075',p:32},pm:{kcal:120,p:24},dinner:{kcal:825,p:28}};
+const LUNCH_BASE=[['Marinated skinless chicken breast','30 g cooked'],['Rice','435 g cooked'],['Green / string beans','150 g cooked'],['Mixed greens + cherry tomatoes','200 g'],['Guacamole','100 g'],['Olive oil (marinade, cooking, dressing)','10 g'],['Fortified oat milk','240 mL']];
+const DINNER_BASE=[['Whole egg','1 large'],['Mushrooms','150 g raw'],['Arugula','50 g'],['Sourdough bread','100 g'],['Olive oil','15 g'],['Blueberries + raspberries','150 g'],['Banana','1 medium'],['Walnuts','20 g']];
 const SHAKE_AM={items:[['Whey protein','2 scoops'],['Water','300–400 mL']],note:'Your morning protein. Shake and go.'};
 const SHAKE_PM={items:[['Whey protein','1 scoop'],['Water','250–300 mL']],note:'Right after lifting on gym days, or with dinner on other days.'};
 function lunch(v){
- if(v==='salmon')return{items:[['Salmon','85 g cooked'],...LUNCH_BASE.slice(1,5),LUNCH_BASE[6]],note:'Salmon day: salmon replaces the chicken and you skip the olive oil. Cook with lemon, herbs and spices.'};
- if(v==='lentil')return{items:[LUNCH_BASE[0],['Rice','265 g cooked'],['Lentils','100 g cooked'],...LUNCH_BASE.slice(2)],note:'Rice-and-lentil swap adds protein and fibre. Go easy if lentils are new to you.'};
+ if(v==='salmon')return{items:[['Salmon','40 g cooked'],...LUNCH_BASE.slice(1)],note:'Salmon day: salmon replaces the chicken. Cook with lemon, herbs and spices.'};
+ if(v==='lentil')return{items:[['Lentils','100 g cooked'],['Rice','325 g cooked'],...LUNCH_BASE.slice(2)],note:'Lentil day: lentils replace the chicken and some rice, adding fibre. Go easy if lentils are new to you.'};
  if(v==='season')return{items:LUNCH_BASE,note:'Same portions, new flavour: try lemon-garlic, chili, or different vegetables.'};
  return{items:LUNCH_BASE,note:'Weigh chicken and rice after cooking. Count any extra marinade calories.'};
 }
 function dinner(v){
- if(v==='sausage')return{items:[['Chicken sausage','1 serving (140–180 kcal, ~12 g protein)'],...DINNER_BASE.slice(1)],note:'Sausage replaces the 2 eggs tonight. Check the label: sizes vary a lot.'};
- return{items:DINNER_BASE,note:'Omelette from the eggs and mushrooms, sourdough and arugula on the side, then berries, banana and walnuts for dessert.'};
+ if(v==='sausage')return{items:[['Chicken sausage','½ serving (70–90 kcal, ~6 g protein)'],...DINNER_BASE.slice(1)],note:'Sausage replaces the egg tonight. Check the label: sizes vary a lot.'};
+ return{items:DINNER_BASE,note:'Omelette from the egg and mushrooms, sourdough and arugula on the side, then berries, banana and walnuts for dessert.'};
 }
 // ================= Movement demos =================
 // Side-view stick figure, facing right. Angles in degrees from straight down; 90 = forward, 180 = up, -90 = back.
