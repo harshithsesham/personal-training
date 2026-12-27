@@ -94,6 +94,7 @@ const EX={
  ohp:{n:'Standing overhead press',s:2,r:'10–12',h:1,p:'ohp',m:'Shoulders'},
  deck:{n:'Reverse pec-deck flies',s:3,r:'12–15',p:'rear',m:'Shoulders'},
  pulldown:{n:'Overhead pull (lat pulldown)',s:3,r:'10–15',h:1,p:'pulldown',m:'Back'},
+ pullup:{n:'Pull-up (assisted if needed)',s:3,r:'6–10',h:1,p:'pullup',m:'Back',a:1,bw:1},
  row:{n:'Seated cable row',s:3,r:'10–15',h:1,p:'cablerow',m:'Back',a:1},
  pullover:{n:'Cable pullover',s:2,r:'12–15',p:'pullover',m:'Back'},
  lateral:{n:'Lateral raise',s:3,r:'12–15',p:'lateral',m:'Shoulders'},
@@ -105,15 +106,17 @@ const EX={
  legext:{n:'Leg extension',s:3,r:'12–15',p:'legext',m:'Thighs'},
  legcurl:{n:'Reverse curl (leg curl)',s:3,r:'10–15',p:'legcurl',m:'Hamstrings'},
  calf:{n:'Calf raise',s:4,r:'12–15',p:'calf',m:'Calves'},
- crunch:{n:'Cable crunch',s:3,r:'10–15',p:'crunch',m:'Abs',a:1}
+ crunch:{n:'Cable crunch',s:3,r:'10–15',p:'crunch',m:'Abs',a:1},
+ knee:{n:'Hanging knee raise',s:3,r:'8–15',p:'knee',m:'Abs',a:1,bw:1}
 };
 const W={
- P1:{n:'Push 1',f:'Chest + triceps',c:'p',ex:['bench','incline','fly','rope','ohext']},
- P2:{n:'Push 2',f:'Chest + shoulders',c:'p',ex:['bench','incline','shpress','ohp','deck']},
- PL:{n:'Pull',f:'Back + biceps',c:'u',ex:['pulldown','row','pullover','lateral','curl','side','face']},
+ P1:{n:'Push 1',f:'Chest + triceps',c:'p',ex:['bench','incline','fly','rope','ohext','knee']},
+ P2:{n:'Push 2',f:'Chest + shoulders',c:'p',ex:['incline','bench','shpress','ohp','deck','knee']},
+ PL:{n:'Pull 1',f:'Back + biceps',c:'u',ex:['pulldown','row','pullover','lateral','curl','side','face']},
+ PU:{n:'Pull 2',f:'Back + biceps, pull-ups first',c:'u',ex:['pullup','row','pullover','lateral','curl','side','face']},
  LG:{n:'Legs',f:'Thighs, hamstrings, calves',c:'l',ex:['legpress','rdl','legext','legcurl','calf','crunch']}
 };
-const SEQ=['P1','PL','LG','P2','PL','LG'];
+const SEQ=['P1','PL','LG','P2','PU','LG'];
 const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 // ---------- Food: per 100 g [kcal, protein, carbs, fat, fibre], standard food-table values ----------
 const F={
@@ -124,7 +127,7 @@ const F={
  cauli:['Cauliflower, cooked',23,1.8,4.1,.5,2.3],carrot:['Carrots',41,.9,9.6,.2,2.8],pepper:['Bell peppers',31,1,6,.3,2.1],tomato:['Tomatoes',18,.9,3.9,.2,1.2],mushroom:['Mushrooms',22,3.1,3.3,.3,1],onion:['Onion',40,1.1,9.3,.1,1.7],
  oil:['Olive oil',884,0,0,100,0],avocado:['Avocado',160,2,8.5,14.7,6.7],walnut:['Walnuts',654,15.2,13.7,65.2,6.7],
  oatmilk:['Oat milk (ml)',50,1.25,7,2,.8],banana:['Banana',89,1.1,22.8,.3,2.6],berries:['Berries',50,.9,12,.4,4],apple:['Apple',52,.3,13.8,.2,2.4],
- egg:['Egg, boiled',155,12.6,1.1,10.6,0],yogurt:['Greek yogurt, nonfat',59,10.2,3.6,.4,0],salmon:['Salmon, cooked',206,22.1,0,12.4,0],chickpea:['Chickpeas, cooked',164,8.9,27.4,2.6,7.6],milk:['Milk, 2%',50,3.3,4.8,2,0]
+ egg:['Egg, boiled',155,12.6,1.1,10.6,0],yogurt:['Greek yogurt, nonfat',59,10.2,3.6,.4,0],salmon:['Salmon, cooked',206,22.1,0,12.4,0],whitefish:['White fish (cod, tilapia), cooked',115,24,0,1.7,0],tuna:['Light tuna, canned in water',116,25.5,0,.8,0],chickpea:['Chickpeas, cooked',164,8.9,27.4,2.6,7.6],milk:['Milk, 2%',50,3.3,4.8,2,0]
 };
 const M={
  b:{n:'Breakfast',t:'7–9 am',o:[
@@ -135,16 +138,29 @@ const M={
   {n:'Chicken rice bowl',i:{chicken:100,rice:280,greens:100,broccoli:150,tomato:80,oil:13},h:'Greens at the bottom, rice and chicken on top. Use the oil for cooking and dressing together.'},
   {n:'Chicken + potato tray',i:{chicken:100,potato:420,greens:100,beans:150,pepper:80,oil:13},h:'Roast the potatoes, beans and peppers at 200 °C / 400 °F, then add the chicken.'},
   {n:'Chicken lentil salad',i:{chicken:80,lentil:110,rice:190,greens:120,tomato:100,avocado:80,oil:7},h:'Good cold, so it packs well. Dress with lemon, oil and cumin.'},
-  {n:'Chicken stir-fry',i:{chicken:100,rice:280,pepper:100,broccoli:100,mushroom:60,greens:80,oil:12},h:'High heat, garlic and ginger. Wilt the greens in at the end.'}]},
+  {n:'Chicken stir-fry',i:{chicken:100,rice:280,pepper:100,broccoli:100,mushroom:60,greens:80,oil:12},h:'High heat, garlic and ginger. Wilt the greens in at the end.'},
+  {n:'Salmon rice bowl',i:{salmon:140,rice:240,greens:100,beans:150,tomato:80,oil:4},h:'Bake or air-fry the salmon with lemon and spices. It brings its own fat, so the oil drops.'},
+  {n:'Tuna potato salad',i:{tuna:120,potato:400,greens:100,beans:150,tomato:100,oil:16},h:'Boiled potatoes, beans and drained tuna over the greens, with lemon and olive oil.'}]},
  d:{n:'Dinner',t:'6–8 pm',o:[
   {n:'Dal, rice + cauliflower',i:{lentil:200,rice:250,cauli:120,greens:80,tomato:60,oil:15},h:'Simmer the lentils with tomato, garlic, turmeric and cumin. Mixed greens on the side.'},
   {n:'Lentil pasta',i:{lentil:130,pasta:240,tomato:150,mushroom:80,greens:80,oil:17},h:'Lentils in tomato and mushroom sauce over the pasta. Mixed greens on the side.'},
   {n:'Chicken curry + rice',i:{chicken:60,rice:310,cauli:100,spinach:80,onion:50,tomato:100,oil:17},h:'Brown the onion and spices, add tomato, vegetables and chicken.'},
-  {n:'Lentil soup + potatoes',i:{lentil:180,potato:260,carrot:80,chicken:15,greens:80,bread:40,oil:15},h:'Soup from the lentils, carrots and potatoes, with a little shredded chicken and toast.'}]}
+  {n:'Lentil soup + potatoes',i:{lentil:180,potato:260,carrot:80,chicken:15,greens:80,bread:40,oil:15},h:'Soup from the lentils, carrots and potatoes, with a little shredded chicken and toast.'},
+  {n:'Fish curry + rice',i:{whitefish:85,rice:310,cauli:100,spinach:80,onion:50,tomato:100,oil:18},h:'Simmer the onion, tomato, spices and vegetables, then poach the fish in the sauce for the last 6–8 minutes.'},
+  {n:'Salmon, lentils + rice',i:{salmon:70,lentil:120,rice:240,greens:80,broccoli:100,oil:10},h:'Warm lentils with garlic and lemon under the salmon. Mixed greens on the side.'}]}
 };
 // Default menu per weekday, Sunday first: [breakfast, lunch, dinner]
-const MENU=[[2,2,2],[0,0,0],[1,1,1],[0,3,0],[1,0,3],[0,2,2],[1,3,1]];
-const GOAL={p:115,k:2250,c:310,f:60};
+// Fish three times a week: salmon Tuesday and Friday, white fish Sunday
+const MENU=[[2,2,4],[0,0,0],[1,4,1],[0,3,0],[1,0,3],[0,2,5],[1,1,2]];
+const goal=()=>S.hp?{p:145,k:2250,c:275,f:60}:{p:115,k:2250,c:310,f:60};
+// The 145 g setting: more whey, chicken or fish and less starch, for about the same calories
+const STARCH=['rice','potato','pasta'],MEAT=['chicken','salmon','whitefish','tuna'];
+function portions(slot,i){
+ const q={...i};if(!S.hp)return q;
+ if(slot==='b'){q.whey+=15;q.oats?q.oats-=15:q.banana-=40;return q}
+ const m=MEAT.find(f=>f in q)||'chicken',s=STARCH.find(f=>f in q);
+ q[m]=(q[m]||0)+40;q[s]-=s==='potato'?95:s==='pasta'?50:60;return q;
+}
 const waterGoal=k=>k==='rest'?3000:3500;
 // ---------- Movement figures. Angles from straight down; 90 = forward, 180 = up ----------
 const LEN={t:34,ua:18,fa:17,th:22,sh:22,ft:9};
@@ -157,6 +173,10 @@ const CB=(p,q)=>ln(p,q,'cb')+`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="2.6" 
 const R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" class="eqf"/>`;
 const E=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="eq"/>`;
 const PAT={
+ pullup:{A:{hx:80,hy:78,t:180,ua:180,fa:180,th:30,sh:-40},B:{hy:58,ua:120,fa:249},s:E(48,9,112,9)+E(50,9,50,2)+E(110,9,110,2),f:0,
+  cues:['Start from a full hang, shoulders pulled down.','Drive your elbows down and bring your chest to the bar.','Lower all the way with control. No swinging.']},
+ knee:{A:{hx:80,hy:78,t:180,ua:180,fa:180,th:4,sh:-4,ft:40},B:{hx:78,hy:76,th:108,sh:12,ft:80},s:E(48,9,112,9)+E(50,9,50,2)+E(110,9,110,2),f:0,
+  cues:['Hang from a bar with your shoulders pulled down.','Curl your hips up and bring your knees toward your chest.','Lower slowly without swinging. Use a captain’s chair if your grip gives out first.']},
  fly:{end:'Seen from behind your head',A:{ua:172,fa:186},B:{ua:98,fa:122},s:R(64,86,32,5)+E(80,91,80,108),p:j=>DB(j.wrR)+DB(j.wrL),
   cues:['Lie on a flat bench with the weights above your chest and a soft bend in your elbows.','Open your arms wide until you feel a stretch across your chest.','Bring them back together as if hugging a barrel.']},
  rear:{end:'Seen from above',A:{ua:165,fa:178},B:{ua:88,fa:96},p:j=>`<circle cx="${f1(j.wrR[0])}" cy="${f1(j.wrR[1])}" r="4" class="wt"/><circle cx="${f1(j.wrL[0])}" cy="${f1(j.wrL[1])}" r="4" class="wt"/>`,
@@ -254,7 +274,7 @@ const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
 const KEY='ppl-tracker-v1';
 let TODAY=iso(new Date()),view=TODAY,sync='local',db=null,uid=null;
 const firstStart=()=>dow(TODAY)===0?add(TODAY,1):TODAY;
-const fresh=()=>({v:1,start:firstStart(),jog:4,rest:0,u:0,days:{}});
+const fresh=()=>({v:1,start:firstStart(),jog:4,rest:0,hp:true,u:0,days:{}});
 // Stored values are rebuilt field by field, so a damaged backup cannot break the page.
 function cleanDay(r){
  const d={u:num(r&&r.u)||0};if(!r||typeof r!=='object')return d;
@@ -262,13 +282,13 @@ function cleanDay(r){
  for(const k of['water','weight','waist','sleep']){const v=num(r[k]);if(v!=null)d[k]=v}
  for(const k of['jog','walk'])if(r[k])d[k]=true;
  if(r.sets)for(const id in EX)if(Array.isArray(r.sets[id])){d.sets=d.sets||{};d.sets[id]=r.sets[id].slice(0,6).map(x=>{const o={},w=num(x&&x.w),q=num(x&&x.r);if(w!=null)o.w=w;if(q!=null)o.r=q;if(x&&x.ok)o.ok=true;return o})}
- if(r.meals)for(const s in M){const m=r.meals[s];if(!m)continue;d.meals=d.meals||{};const o=d.meals[s]={};if(M[s].o[m.o])o.o=+m.o;if(m.ok)o.ok=true;if(m.g)for(const f in F){const v=num(m.g[f]);if(v!=null)(o.g=o.g||{})[f]=v}}
+ if(r.meals)for(const s in M){const m=r.meals[s];if(!m)continue;d.meals=d.meals||{};const o=d.meals[s]={};if(M[s].o[m.o])o.o=+m.o;if(m.ok)o.ok=true;if(m.full)o.full=true;if(m.g)for(const f in F){const v=num(m.g[f]);if(v!=null)(o.g=o.g||{})[f]=v}}
  if(Array.isArray(r.extras))d.extras=r.extras.slice(0,60).map(x=>({n:String(x&&x.n||'Food').slice(0,60),g:num(x&&x.g)||0,v:[0,1,2,3].map(i=>num(x&&x.v&&x.v[i])||0)}));
  return d;
 }
 function cleanAll(j){
  if(!j||typeof j!=='object'||!isDate(j.start)||typeof j.days!=='object')return null;
- const s=fresh();s.start=j.start;s.u=num(j.u)||0;
+ const s=fresh();s.start=j.start;s.u=num(j.u)||0;s.hp=j.hp!==false;
  for(const k of['jog','rest'])if(Number.isInteger(j[k])&&j[k]>=0&&j[k]<7)s[k]=j[k];
  for(const d in j.days)if(isDate(d))s.days[d]=cleanDay(j.days[d]);
  return s;
@@ -284,7 +304,7 @@ const docOf=k=>db.collection('data/users/'+uid).doc(k==='settings'?'settings':'d
 async function push(){
  if(!ready||pushing)return;pushing=true;
  while(dirty.size){const k=[...dirty][0];dirty.delete(k);
-  try{await docOf(k).set(JSON.parse(JSON.stringify(k==='settings'?{start:S.start,jog:S.jog,rest:S.rest,u:S.u}:S.days[k])));sync='synced'}
+  try{await docOf(k).set(JSON.parse(JSON.stringify(k==='settings'?{start:S.start,jog:S.jog,rest:S.rest,hp:S.hp,u:S.u}:S.days[k])));sync='synced'}
   catch(e){dirty.add(k);sync='local';break}}
  pushing=false;status();
 }
@@ -293,7 +313,7 @@ async function pull(){
  if(q.metadata&&q.metadata.fromCache&&!q.docs.length)return false;
  let changed=false;const seen={};
  for(const d of q.docs){const v=d.data();
-  if(d.id==='settings'){seen.settings=v.u||0;if((v.u||0)>S.u&&isDate(v.start)){const c=cleanAll({...v,days:{}});S.start=c.start;S.jog=c.jog;S.rest=c.rest;S.u=c.u;changed=true}}
+  if(d.id==='settings'){seen.settings=v.u||0;if((v.u||0)>S.u&&isDate(v.start)){const c=cleanAll({...v,days:{}});S.start=c.start;S.jog=c.jog;S.rest=c.rest;S.hp=c.hp;S.u=c.u;changed=true}}
   else{const k=d.id.slice(4);if(!isDate(k))continue;seen[k]=v.u||0;if(!S.days[k]||seen[k]>S.days[k].u){S.days[k]=cleanDay(v);changed=true}}}
  for(const k in S.days)if(S.days[k].u>(seen[k]||0))dirty.add(k);
  if(S.u>(seen.settings||0))dirty.add('settings');
@@ -330,11 +350,11 @@ function lastTime(id,before){for(const d of Object.keys(S.days).filter(d=>d<befo
 // ---------- Food maths ----------
 const sum=(a,b)=>a.map((x,i)=>x+(b[i]||0));
 const macro=(f,g)=>F[f].slice(1).map(v=>v*g/100);
-function mealOf(s,slot){const m=(rec(s).meals||{})[slot]||{},o=m.o??MENU[dow(s)]['bld'.indexOf(slot)],opt=M[slot].o[o],items={...opt.i};
- for(const f in m.g||{})if(f in items)items[f]=m.g[f];
+function mealOf(s,slot){const m=(rec(s).meals||{})[slot]||{},o=m.o??MENU[dow(s)]['bld'.indexOf(slot)],opt=M[slot].o[o],items=m.full&&m.g?{...m.g}:portions(slot,opt.i);
+ if(!m.full)for(const f in m.g||{})if(f in items)items[f]=m.g[f];
  return{o,opt,items,ok:!!m.ok,v:Object.entries(items).reduce((t,[f,g])=>sum(t,macro(f,g)),[0,0,0,0,0])}}
 function eaten(s){let t=[0,0,0,0,0];for(const k in M){const m=mealOf(s,k);if(m.ok)t=sum(t,m.v)}for(const x of rec(s).extras||[])t=sum(t,x.v);return t}
-const HOUSE={banana:g=>g===120?'1 medium':'',whey:g=>g===30?'1 scoop':'',oatmilk:g=>g===240?'1 cup':'',oil:g=>'about '+Math.round(g/4.5*2)/2+' tsp'};
+const HOUSE={banana:g=>g===120?'1 medium':'',whey:g=>g===30?'1 scoop':g===45?'1½ scoops':'',oatmilk:g=>g===240?'1 cup':'',oil:g=>'about '+Math.round(g/4.5*2)/2+' tsp'};
 const unit=f=>f==='oatmilk'||f==='milk'?'ml':'g';
 // ---------- Views ----------
 const longDate=s=>(s===TODAY?'Today, ':'')+parse(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
@@ -342,18 +362,18 @@ const shortD=s=>parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'
 function strip(){
  const mon=add(view,-((dow(view)+6)%7));let h='<div class="week"><button data-go="'+add(view,-7)+'" aria-label="Previous week">‹</button>';
  for(let i=0;i<7;i++){const s=add(mon,i),P=planOf(s),done=P.k==='lift'?lifted(s):P.k==='jog'&&rec(s).jog;
-  const lab=P.pre||(P.k==='lift'&&s<TODAY&&!done)?'–':P.k==='lift'?P.w.n.replace('Push ','Push'):P.k==='jog'?'Jog':'Rest';
+  const lab=P.pre||(P.k==='lift'&&s<TODAY&&!done)?'–':P.k==='lift'?P.w.n.replace(' ',''):P.k==='jog'?'Jog':'Rest';
   h+=`<button data-go="${s}" class="${s===view?'sel ':''}${s===TODAY?'now ':''}${done?'ok':''}" aria-label="${longDate(s)}, ${lab}${done?', done':''}"${s===view?' aria-current="date"':''}>${DAYN[dow(s)][0]}<span class="n">${parse(s).getDate()}</span><span class="k">${done?'✓':lab}</span></button>`}
  return h+'<button data-go="'+add(view,7)+'" aria-label="Next week">›</button></div>';
 }
 const title=P=>P.pre?'Starts '+parse(S.start).toLocaleDateString('en-US',{weekday:'long'}):P.k==='lift'?P.w.n:P.k==='jog'?'Jogging day':'Rest day';
 const subt=P=>P.pre?'Meals and water can start now':P.k==='lift'?P.w.f:P.k==='jog'?'40 minutes easy':'Eat, drink, sleep';
 function gauges(P){
- const t=eaten(view),w=rec(view).water||0,wg=waterGoal(P.k),C=2*Math.PI*50,fp=Math.min(1,t[1]/GOAL.p),fw=Math.min(1,w/wg),y=150-fw*112;
- return`<div class="gauge"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#2a5b49" stroke-width="12"/>${fp?`<circle cx="60" cy="60" r="50" fill="none" stroke="#ff8a55" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${fp*C} ${C}"/>`:''}</svg><div><span class="n">${fmt(t[1])}</span>of ${GOAL.p} g protein</div></div>
+ const t=eaten(view),w=rec(view).water||0,wg=waterGoal(P.k),C=2*Math.PI*50,fp=Math.min(1,t[1]/goal().p),fw=Math.min(1,w/wg),y=150-fw*112;
+ return`<div class="gauge"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#2a5b49" stroke-width="12"/>${fp?`<circle cx="60" cy="60" r="50" fill="none" stroke="#ff8a55" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="${fp*C} ${C}"/>`:''}</svg><div><span class="n">${fmt(t[1])}</span>of ${goal().p} g protein</div></div>
  <div class="bottle"><svg viewBox="0 0 80 160" aria-hidden="true"><defs><clipPath id="bt"><path d="M28 22h24v10q0 6 8 12 8 6 8 18v80q0 12-12 12H24q-12 0-12-12V62q0-12 8-18 8-6 8-12z"/></clipPath></defs><rect x="25" y="4" width="30" height="16" rx="4" fill="#ff8a55"/><g clip-path="url(#bt)"><rect width="80" height="160" fill="#2a5b49"/><rect y="${y}" width="80" height="160" fill="#4fb3f2"/><rect y="${y}" width="80" height="4" fill="#a9dcfb"/><rect x="18" y="58" width="7" height="80" rx="3.5" fill="#fff" opacity=".25"/></g>${[.25,.5,.75].map(q=>`<path d="M56 ${150-q*112}h12" stroke="#f3f8f2" stroke-width="2" opacity=".7"/>`).join('')}</svg><span class="n">${(w/1000).toFixed(2).replace(/0$/,'')} L</span>of ${wg/1000} L water</div></div>
  <div class="wbtn"><button data-water="250">+250 ml</button><button data-water="500">+500 ml</button><button data-water="-250">Undo 250</button></div>
- <div class="mac">${[['Calories',t[0],GOAL.k,''],['Carbs',t[2],GOAL.c,' g'],['Fat',t[3],GOAL.f,' g']].map(([n,v,g,u])=>`<div>${n}<br><b style="display:inline;background:none">${fmt(v)}</b> / ${fmt(g)}${u}<i><b style="width:${Math.min(100,v/g*100)}%"></b></i></div>`).join('')}</div>`;
+ <div class="mac">${[['Calories',t[0],goal().k,''],['Carbs',t[2],goal().c,' g'],['Fat',t[3],goal().f,' g']].map(([n,v,g,u])=>`<div>${n}<br><b style="display:inline;background:none">${fmt(v)}</b> / ${fmt(g)}${u}<i><b style="width:${Math.min(100,v/g*100)}%"></b></i></div>`).join('')}</div>`;
 }
 const head=(inner,days=true)=>`<header><div class="in">${days?strip():''}${inner}</div></header>`;
 const tick=(attr,on,lab)=>`<button class="tick${on?' on':''}" ${attr} aria-pressed="${!!on}" aria-label="${lab}">✓</button>`;
@@ -370,12 +390,12 @@ function vToday(){
 }
 function vTrain(){
  const P=planOf(view),r=rec(view),c=setCount(view,P);
- const pick=`<label class="f" style="margin-top:20px">Doing something different this day?<select id="pick" data-pick><option value="">Follow the sequence</option>${[['0','Push 1 (chest + triceps)'],['3','Push 2 (chest + shoulders)'],['1','Pull'],['2','Legs'],['jog','Jogging'],['rest','Rest']].map(([v,n])=>`<option value="${v}"${String(r.plan)===v||(v==='1'&&r.plan===4)||(v==='2'&&r.plan===5)?' selected':''}>${n}</option>`).join('')}</select></label><p class="mut small">The sequence carries on from whatever you do. Miss a day and the workout waits for you.</p>`;
+ const pick=`<label class="f" style="margin-top:20px">Doing something different this day?<select id="pick" data-pick><option value="">Follow the sequence</option>${[['0','Push 1 (chest + triceps)'],['3','Push 2 (chest + shoulders)'],['1','Pull 1'],['4','Pull 2 (pull-ups first)'],['2','Legs'],['jog','Jogging'],['rest','Rest']].map(([v,n])=>`<option value="${v}"${String(r.plan)===v||(v==='2'&&r.plan===5)?' selected':''}>${n}</option>`).join('')}</select></label><p class="mut small">The sequence carries on from whatever you do. Miss a day and the workout waits for you.</p>`;
  if(P.k!=='lift')return head(`<div class="row"><div class="g"><h1>${title(P)}</h1><p class="mut">${subt(P)}</p></div>${P.k==='jog'?`<div class="g">${figSVG('jog','Jogging')}</div>`:''}</div>`)+`<main class="in">${P.k==='jog'?`<h2>Session</h2><div class="card row">${tick('data-tog="jog"',r.jog,'Jog done')}<div class="g"><h3>40 minutes</h3></div></div><div class="card"><ol><li>Walk briskly for 5 minutes.</li><li>Jog 30 minutes at a pace where you can still speak in sentences. New to jogging? Alternate 2 minutes jogging and 1 minute walking.</li><li>Walk 5 minutes to cool down.</li></ol><p class="mut">Cycling, rowing, swimming or an aerobics class count the same. Add about 2 minutes a week until you jog the full 30.</p></div>`:'<h2>Nothing scheduled</h2><div class="card">Next up: <b>'+nextUp()+'</b></div>'}${pick}${foot}</main>`;
  let h=head(`<div class="row"><div class="g"><h1>${P.w.n}</h1><p class="mut">${P.w.f}. Session ${P.i+1} of 6 in the sequence</p></div><div style="text-align:center"><span class="n" style="font-size:44px" id="sc">${c.ok}/${c.t}</span><br>sets</div></div>`)+`<main class="in"><h2>Do these in order</h2><p>${intro(view)?'Weeks 1–2 use one set less on most exercises. Stop each set with 3–4 good reps left.':'Finish most sets with 1–3 good reps left.'} Warm up for 5 minutes, then do two light sets of the first exercise.</p>`;
  P.w.ex.forEach((id,q)=>{
   const e=EX[id],n=setsFor(id,view),st=(r.sets||{})[id]||[],L=lastTime(id,view),t=topRep(e.r),up=L&&L.a.length>=Math.min(n,2)&&L.a.every(x=>x.r>=t),pw=L?L.a.map(x=>x.w).find(x=>x!=null):null;
-  h+=`<article class="card ex" id="x-${id}"><div class="tile">${figSVG(e.p,esc(e.n))}</div><div><h3>${q+1}. ${e.n}</h3><p><b>${n} sets × ${e.r} reps</b><br><span class="mut">${e.m}. Rest ${e.h?'2–3':'1–1½'} min.${e.a?' Added to your drawing.':''}</span></p><p class="small${up?' up':' mut'}">${!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`}</p></div><div class="all">`;
+  h+=`<article class="card ex" id="x-${id}"><div class="tile">${figSVG(e.p,esc(e.n))}</div><div><h3>${q+1}. ${e.n}</h3><p><b>${n} sets × ${e.r} reps</b><br><span class="mut">${e.m}. Rest ${e.h?'2–3':'1–1½'} min.${e.a?' Added to your drawing.':''}</span></p><p class="small${up?' up':' mut'}">${!L&&e.bw?'Use your bodyweight and leave kg empty. Add weight once every set reaches '+t+'.':!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`}</p></div><div class="all">`;
   for(let i=0;i<n;i++){const x=st[i]||{};h+=`<div class="set"><span>${i+1}</span><label><input type="number" inputmode="decimal" min="0" step="0.5" id="w-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="w" value="${x.w??''}" placeholder="${pw??''}" aria-label="${e.n} set ${i+1} weight">kg</label><label><input type="number" inputmode="numeric" min="0" id="r-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="r" value="${x.r??''}" placeholder="${t}" aria-label="${e.n} set ${i+1} reps">reps</label>${tick(`data-set="${id}" data-i="${i}"`,x.ok,'Set '+(i+1)+' done')}</div>`}
   h+=`<details><summary>How to do it</summary><ol>${PAT[e.p].cues.map(c=>`<li>${c}</li>`).join('')}</ol><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' proper form')}" target="_blank" rel="noopener">Find a video</a></details></div></article>`});
  return h+pick+foot+'</main>';
@@ -407,7 +427,7 @@ function advice(A){
  const a=v[v.length-1],b=v[v.length-3],rate=(a.avg-b.avg)/(a.w-b.w),x=A.filter(q=>q.waist!=null),dw=x.length>1?x[x.length-1].waist-x[0].waist:0;
  if(rate<-.55)return`You are losing ${(-rate).toFixed(2)} kg a week, faster than the 0.3–0.5 kg target. Add 100 g cooked rice a day to protect muscle.`;
  if(rate>-.1&&dw<0)return'Your weight is steady and your waist is shrinking. Keep everything the same: that pattern fits losing fat while building muscle.';
- if(rate>-.1)return'Your weight has been flat for about three weeks. Take 100 g cooked rice (130 kcal) off each day and keep the chicken, lentils and whey the same.';
+ if(rate>-.1)return'Your weight has been flat for about three weeks. Take 100 g cooked rice (130 kcal) off each day and keep the chicken, fish, lentils and whey the same.';
  return`You are losing ${(-rate).toFixed(2)} kg a week. If your lifts are holding or going up, change nothing.`;
 }
 function vProgress(){
@@ -416,38 +436,49 @@ function vProgress(){
  <div class="card" style="background:var(--soft)">${advice(A)}</div><h2>Weight</h2>${pts>1?'<div class="card"><div class="fig"><svg id="wc" role="img" aria-label="Morning weight with 7-day average"></svg></div><p class="mut small">Dots are mornings. The line is your 7-day average.</p></div>':'<div class="card mut">The chart starts after two morning weigh-ins. Log them on the Today tab.</div>'}`;
  const last=[...Array(7)].map((_,i)=>add(TODAY,i-6));
  const bars=(f,g,u,c)=>`<div class="card bars">${last.map(s=>{const x=f(s),G=g(s);return`<div class="${c}"><span>${parse(s).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}</span><i><b style="width:${Math.min(100,x/G*100)}%"></b></i><span>${u(x)}</span></div>`}).join('')}</div>`;
- h+=`<h2>Protein, last 7 days</h2>${bars(s=>eaten(s)[1],()=>GOAL.p,x=>fmt(x)+' g','')}<h2>Water, last 7 days</h2>${bars(s=>rec(s).water||0,s=>waterGoal(planOf(s).k),x=>(x/1000).toFixed(1)+' L','w')}`;
+ h+=`<h2>Protein, last 7 days</h2>${bars(s=>eaten(s)[1],()=>goal().p,x=>fmt(x)+' g','')}<h2>Water, last 7 days</h2>${bars(s=>rec(s).water||0,s=>waterGoal(planOf(s).k),x=>(x/1000).toFixed(1)+' L','w')}`;
  const best={};for(const d of Object.keys(S.days).sort())for(const[id,a]of Object.entries(S.days[d].sets||{}))for(const x of a)if(x.ok&&x.r&&(!best[id]||(x.w||0)*1e3+x.r>(best[id].w||0)*1e3+best[id].r))best[id]={...x,d};
  h+='<h2>Personal bests</h2><div class="card">'+(Object.keys(best).length?`<table><tr><th>Exercise</th><th>Best set</th></tr>${Object.entries(best).map(([id,b])=>`<tr><td>${EX[id].n}<br><span class="mut small">${shortD(b.d)}</span></td><td>${b.w?b.w+' kg × ':''}${b.r}</td></tr>`).join('')}</table>`:'<span class="mut">Tick off sets on the Train tab and your best ones collect here.</span>')+'</div>';
  if(A.length)h+=`<h2>Week by week</h2><div class="card"><table><tr><th>Week</th><th>Weight</th><th>Lifts</th><th>Protein</th></tr>${A.slice().reverse().map(x=>`<tr><td>${x.w}, from ${shortD(x.a)}</td><td>${x.avg?x.avg.toFixed(1):'–'}</td><td>${x.li}/5${x.jog?' + jog':''}</td><td>${x.pr?fmt(x.pr)+' g':'–'}</td></tr>`).join('')}</table></div>`;
  return h+foot+'</main>';
 }
 const WHY=[
- ['Protein: 115 g a day','That is 1.47 g per kg at 78 kg. A review of 49 studies found muscle gain stops improving at about 1.6 g/kg on average (likely between 1.0 and 2.2), so 115 g gets most of the benefit. Going to 125 g would reach the average; one extra half scoop of whey does it.','https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/','Morton 2018'],
- ['Calories: about 2,250','Estimated maintenance for 26 years, 5 ft 9, 78 kg with this training is about 2,650 (Mifflin–St Jeor × 1.5), so this is roughly 400 below. A meta-analysis found a deficit near 500 kcal a day stopped lean mass gains from lifting, so the plan stays under that.','https://portal.fis.tum.de/en/publications/energy-deficiency-impairs-resistance-training-gains-in-lean-mass-/','Murphy and Koehler'],
- ['Pace: 0.3–0.5 kg a week','Athletes losing 0.7% of body weight a week gained 2.1% lean mass while lifting. Those losing 1.4% a week gained none. For you 0.7% is about 0.55 kg, so treat that as the ceiling.','https://www.pubmed.gov/21558571/','Garthe 2011'],
- ['Carbs 310 g, fat 60 g','These are my choice, not a proven optimum. Protein is set first, fat covers about a quarter of calories, and carbs take the rest to fuel five lifting days.'],
+ ['Protein: 145 g a day','That is about 1.9 g per kg for you. Across 49 studies, muscle gain levels off near 1.6 g/kg on average, and losing fat is a reason to sit a little above that.','https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/','Morton 2018'],
+ ['Why more protein while losing fat','40 young men trained hard for four weeks on a steep calorie deficit. With 2.4 g/kg protein they gained 1.2 kg lean mass and lost 4.8 kg fat. With 1.2 g/kg they gained 0.1 kg and lost 3.5 kg. You can switch to 115 g in Settings below.','https://pubmed.ncbi.nlm.nih.gov/26817506/','Longland 2016'],
+ ['Calories: about 2,250','Estimated maintenance for your age, height and weight with this training is about 2,650 (Mifflin–St Jeor × 1.5), so this is roughly 400 below. A meta-analysis found a deficit near 500 kcal a day stopped lean mass gains from lifting, so the plan stays under that.','https://portal.fis.tum.de/en/publications/energy-deficiency-impairs-resistance-training-gains-in-lean-mass-/','Murphy and Koehler'],
+ ['Pace: 0.3–0.5 kg a week','Athletes losing 0.7% of body weight a week gained 2.1% lean mass while lifting. Those losing 1.4% a week gained none. For you 0.7% is just over 0.5 kg, so treat that as the ceiling.','https://www.pubmed.gov/21558571/','Garthe 2011'],
+ ['Carbs about 275 g, fat 60 g','These are my choice, not a proven optimum. Protein is set first, fat covers about a quarter of calories, and carbs take the rest to fuel five lifting days.'],
  ['Water: 3 L on rest days, 3.5 L when you train','US men average about 3.7 L a day from everything, and about 80% of that is drinks: roughly 3 L. The extra 500 ml on training days is a practical allowance for sweat. Go by thirst and pale yellow urine; more water than that does not burn extra fat.','https://nationalacademies.org/news/2004/02/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk','National Academies'],
  ['Each muscle more than once a week','Training a muscle twice a week grew more muscle than once a week at equal volume. Six sessions rolling over five lifting days bring each muscle group round about 1.7 times a week.','https://pubmed.ncbi.nlm.nih.gov/27102172/','Schoenfeld 2016'],
  ['Sets per week','A review of trained young men suggests 12–20 weekly sets per muscle. Your chest, back and thighs start near the bottom of that, which suits eating below maintenance.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877','Baz-Valle 2022'],
+ ['Incline press first on Push 2','In untrained young men, eight weeks of incline pressing thickened the upper chest more than flat pressing. Only 30 men were measured, so take it as a good hint.','https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336','Chaves 2020'],
+ ['Abs: train them, but fat loss reveals them','About 10 weekly sets build the muscle. Whether ab work burns belly fat is disputed: one trial of 16 overweight men found slightly more trunk fat loss with it, but total fat loss was no different.','https://pmc.ncbi.nlm.nih.gov/articles/PMC10680576','2023 trial'],
+ ['Fish two or three times a week','General advice is fish twice a week. Salmon, light tuna, cod and tilapia are good picks. Keep shark, swordfish, king mackerel and tilefish off the menu because of mercury.','https://nutritionsource.hsph.harvard.edu/healthy-protein/fish/','Harvard'],
+ ['Sleep 7–9 hours','Ten dieting adults lost 55% less fat and 60% more lean tissue when sleep was cut from 8.5 to 5.5 hours in bed, on the same diet.','https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287','Nedeltcheva 2010'],
+ ['Creatine is optional','3–5 g of creatine monohydrate a day is the usual dose. With lifting it added about 4 kg to upper-body and 11 kg to lower-body strength in adults under 50. Expect a little water weight. Skip it if you have kidney disease.','https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435','2024 review'],
  ['Jogging will not cost you muscle','Across 43 studies, adding aerobic training did not reduce muscle growth or maximum strength.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/','Schumann 2022']
 ];
 function vPlan(){
  const wk={},cols=[1,2,3,4,5,6,0];for(const k of SEQ)for(const id of W[k].ex)wk[EX[id].m]=(wk[EX[id].m]||0)+EX[id].s*5/6;
  let i=0,seq=cols.map(d=>`<div class="h">${DAYN[d].slice(0,3)}</div>`).join('');
  for(let w=0;w<6;w++)for(const d of cols){if(d===S.rest)seq+='<div>Rest</div>';else if(d===S.jog)seq+='<div>Jog</div>';else{const x=W[SEQ[i++%6]];seq+=`<div class="${x.c}">${x.n}</div>`}}
- const shop={};for(const m of MENU)m.forEach((o,j)=>{for(const[f,g]of Object.entries(M['bld'[j]].o[o].i))shop[f]=(shop[f]||0)+g});
+ const shop={};for(const m of MENU)m.forEach((o,j)=>{for(const[f,g]of Object.entries(portions('bld'[j],M['bld'[j]].o[o].i)))shop[f]=(shop[f]||0)+g});
  const raw={chicken:[1.35,'Chicken breast, raw'],lentil:[.4,'Lentils, dry'],rice:[.36,'Rice, dry'],pasta:[.45,'Pasta, dry']};
- const buy=Object.entries(shop).sort((a,b)=>b[1]-a[1]).map(([f,g])=>{const q=raw[f],v=g*(q?q[0]:1);return[q?q[1]:F[f][0].replace(' (ml)','').replace(', cooked','').replace(', boiled',''),v>=1000?(v/1000).toFixed(1)+(unit(f)==='ml'?' L':' kg'):Math.ceil(v/10)*10+' '+unit(f)]});
+ const buy=Object.entries(shop).sort((a,b)=>b[1]-a[1]).map(([f,g])=>{const q=raw[f],v=g*(q?q[0]:1);return[q?q[1]:F[f][0].replace(' (ml)','').replace(', cooked','').replace(', boiled','').replace(', canned in water',''),v>=1000?(v/1000).toFixed(1)+(unit(f)==='ml'?' L':' kg'):Math.ceil(v/10)*10+' '+unit(f)]});
  const opt=(sel,skip)=>cols.filter(d=>d!==skip).map(d=>`<option value="${d}"${d===sel?' selected':''}>${DAYN[d]}</option>`).join('');
- return head(`<h1>Your plan</h1><p class="mut">Five lifting days, one jog, one rest day. 26 years, 5 ft 9, 78 kg.</p>`,false)+`<main class="in">
- <h2>The sequence</h2><p>Push 1, Pull, Legs, Push 2, Pull, Legs, then again. With five lifting days, each week picks up where the last one stopped. After six weeks the pattern repeats.</p><div class="card seq">${seq}</div>
+ return head(`<h1>Your plan</h1><p class="mut">Five lifting days, one jog, one rest day.</p>`,false)+`<main class="in">
+ <h2>The road to the goal look</h2><p>Visible abs, a fuller upper chest, wider shoulders and back. That takes less fat and more muscle, in this order.</p>
+ <div class="card"><h3>1. Get lean: about months 1–4</h3><p>Lose 0.3–0.5 kg a week, about 5–6 kg in total, while every lift climbs. Go by your waist and the mirror more than the exact weight.</p></div>
+ <div class="card"><h3>2. Hold: 2–4 weeks</h3><p>Add about 400 kcal a day, mostly rice, until your weight is steady. Keep protein and training the same.</p></div>
+ <div class="card"><h3>3. Build: about 6–12 months</h3><p>Eat 150–250 kcal above maintenance and gain no more than about 0.25 kg a week. This is when the chest, shoulders and arms fill out.</p></div>
+ <p class="mut small">These times and weights are estimates. Body fat has not been measured, and genetics decide how your abs and chest look when lean.</p>
+ <h2>The sequence</h2><p>Push 1, Pull 1, Legs, Push 2, Pull 2, Legs, then again. With five lifting days, each week picks up where the last one stopped. After six weeks the pattern repeats.</p><div class="card seq">${seq}</div>
  ${Object.values(W).map(w=>`<div class="card"><h3>${w.n}: ${w.f.toLowerCase()}</h3><table>${w.ex.map(id=>`<tr><td>${EX[id].n}${EX[id].a?' <span class="mut small">(added)</span>':''}</td><td>${EX[id].s} × ${EX[id].r}</td></tr>`).join('')}</table></div>`).join('')}
  <h2>Weekly sets per muscle</h2><div class="card bars">${Object.entries(wk).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div><span>${m}</span><i><b style="width:${n/16*100}%"></b></i><span>${n.toFixed(1)}</span></div>`).join('')}</div><p class="mut small">Average direct sets once weeks 1–2 are over. Presses also work your triceps, and rows and pulldowns your biceps.</p>
  <h2>Getting stronger</h2><div class="card"><ol><li>Keep the same weight until every set reaches the top of the rep range.</li><li>Then add the smallest step, usually 1–2.5 kg, and build the reps back up.</li><li>If your lifts drop for two weeks, do half the sets for one week and check your sleep first.</li><li>Stop an exercise that causes joint pain and swap it.</li></ol></div>
  <h2>One week of shopping</h2><div class="card"><table>${buy.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div><p class="mut small">For the standard weekly menu. Raw and dry weights are estimates. If lentils are new to you, start with half portions for a week, since the menu is high in fibre.</p>
  <h2>Why these numbers</h2><div class="card"><dl>${WHY.map(([t,d,u,n])=>`<dt>${t}</dt><dd>${d}${u?` <a href="${u}" target="_blank" rel="noopener">${n}</a>`:''}</dd>`).join('')}</dl></div><p class="mut small">General guidance for a healthy adult. Check with a doctor first if you have a kidney, heart or other medical condition.</p>
- <h2>Settings</h2><div class="card"><div class="g2"><label class="f">Start date<input type="date" id="start" value="${S.start}"></label><label class="f">Jogging day<select id="jogd">${opt(S.jog,S.rest)}</select></label><label class="f">Rest day<select id="restd">${opt(S.rest,S.jog)}</select></label></div>
+ <h2>Settings</h2><div class="card"><div class="g2"><label class="f">Start date<input type="date" id="start" value="${S.start}"></label><label class="f">Jogging day<select id="jogd">${opt(S.jog,S.rest)}</select></label><label class="f">Rest day<select id="restd">${opt(S.rest,S.jog)}</select></label><label class="f">Protein goal<select id="hp"><option value="">115 g a day</option><option value="1"${S.hp?' selected':''}>145 g a day</option></select></label></div>
  <button class="ghost" id="copy" style="margin-top:14px">Copy a backup</button> <span id="cmsg" role="status"></span><details><summary>Restore a backup</summary><textarea id="imp" aria-label="Backup text"></textarea><button class="ghost" id="doimp" style="margin-top:8px">Replace my data with this</button> <span id="imsg" role="status"></span></details></div>${foot}</main>`;
 }
 let ro=null;
@@ -486,8 +517,8 @@ app.addEventListener('click',e=>{
  if(d.tab){jump=d.to||null;location.hash=d.tab;return}
  if(d.water)return upd(r=>{r.water=Math.max(0,(r.water||0)+ +d.water)});
  if(d.tog)return upd(r=>{r[d.tog]=!r[d.tog]});
- if(d.eat)return upd(r=>{const m=mealRec(r,d.eat);m.o=mealOf(view,d.eat).o;m.ok=!m.ok});
- if(d.opt)return upd(r=>{const m=mealRec(r,d.opt);if(m.o!==+d.i)delete m.g;m.o=+d.i});
+ if(d.eat)return upd(r=>{const m=mealRec(r,d.eat);const q=mealOf(view,d.eat);m.o=q.o;m.ok=!m.ok;if(m.ok){m.g=q.items;m.full=true}else{delete m.g;delete m.full}});
+ if(d.opt)return upd(r=>{const m=mealRec(r,d.opt);if(m.o!==+d.i){delete m.g;delete m.full}m.o=+d.i;if(m.ok&&!m.full){m.g=portions(d.opt,M[d.opt].o[m.o].i);m.full=true}});
  if(d.del)return upd(r=>{r.extras.splice(+d.del,1)});
  if(d.again){const x=S.days[d.again].extras[+d.i];return upd(r=>{(r.extras=r.extras||[]).push(JSON.parse(JSON.stringify(x)))})}
  if(d.set){const id=d.set,i=+d.i,P=planOf(view);upd(r=>{
@@ -510,6 +541,7 @@ app.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='pick'){upd(r=>{const v=t.value;if(v==='')delete r.plan;else r.plan=/\d/.test(v)?+v:v})}
  else if(t.id==='start'&&isDate(t.value))keep(()=>{S.start=t.value;save('settings')});
+ else if(t.id==='hp')keep(()=>{S.hp=!!t.value;save('settings')});
  else if(t.id==='jogd')keep(()=>{S.jog=+t.value;save('settings')});
  else if(t.id==='restd')keep(()=>{S.rest=+t.value;save('settings')});
 });
