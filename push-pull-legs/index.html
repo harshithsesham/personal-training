@@ -555,7 +555,7 @@ app.addEventListener('click',e=>{
  if(d.set){const id=d.set,i=+d.i,P=planOf(view);upd(r=>{
    if(r.plan==null)r.plan=P.i;r.sets=r.sets||{};const a=r.sets[id]=r.sets[id]||[];for(let j=0;j<=i;j++)a[j]=a[j]||{};const x=a[i];x.ok=!x.ok;
    if(x.ok){if(x.w==null){const v=num($('w-'+id+'-'+i).placeholder)??(i?a[i-1].w:null);if(v!=null)x.w=v}if(x.r==null)x.r=topRep(EX[id].r);startT(EX[id].h?150:75)}
-   else if(!lifted(view)&&typeof r.plan==='number')delete r.plan});
+   else if(!lifted(view)&&typeof r.plan==='number'&&basePlan(view)==='lift')delete r.plan});
   // last set of an exercise: open the next unfinished one
   if(!setsLeft(id)&&lifted(view)){const ex=planOf(view).w.ex,q=ex.indexOf(id),nx=ex.slice(q+1).find(setsLeft)||ex.find(setsLeft)||null;openEx=nx;render();$('x-'+(nx||id)).scrollIntoView({behavior:RM?'auto':'smooth',block:nx?'start':'center'})}
   return}
