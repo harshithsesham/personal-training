@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Push Pull Legs Tracker</title>
-<meta name="claude:search" content="A personal gym and food tracker app that opens on today. It lists the day’s push, pull or legs workout with a stick-figure animation and a form video link for each exercise, set logging and a rest timer, and simple daily totals for protein, fiber, calories and water. Food can be added from a photo or a typed description, which Claude turns into protein, fiber and calorie estimates to check before saving, or with one-tap buttons. Separate tabs show progress charts and the full plan. Black interface with white text and red accents; like a workout log and habit tracker in one.">
+<meta name="claude:search" content="A personal gym and food tracker app that opens on today. It lists the day’s push, pull or legs workout with a stick-figure animation, a body figure of the muscles worked and a form video link for each exercise, set logging and a rest timer, and simple daily totals for protein, fiber, calories and water. Food can be added from a photo or a typed description, which Claude turns into protein, fiber and calorie estimates to check before saving, or with one-tap buttons. Separate tabs show progress charts and the full plan. Black interface with white text and red accents; like a workout log and habit tracker in one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,8 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 #ai:not(:empty){border-top:1px solid var(--line);margin-top:18px;padding-top:14px}#ai textarea{min-height:72px;resize:vertical;display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two .wide{margin:0;cursor:pointer;font-weight:600}.wide:focus-within{outline:3px solid var(--hot);outline-offset:2px}.two svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .shot{display:flex;align-items:center;gap:12px;margin-top:10px}.shot img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--tile)}
 .est{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}.est+.est{margin-top:0}.est .row{align-items:start}.est small{display:block;color:var(--mut);font-size:14px}.est b{overflow-wrap:anywhere}.est .row button{flex:none;width:44px;padding:0;font-size:20px;color:var(--mut)}.est .two{margin-top:4px}
+.mus{display:grid;grid-template-columns:136px minmax(0,1fr);gap:14px;align-items:center;background:var(--tile);border-radius:12px;padding:12px;margin-top:10px}.mus svg{display:block;width:100%}.mus path,.mus ellipse{fill:#44444c}.mus .m1{fill:var(--act)}.mus .m2{fill:#94606a}.mus text{font-size:11px;fill:var(--mut)}
+.mus dt{font-size:14px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:6px;margin:0}.mus dt+dd+dt{margin-top:12px}.mus dt::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--act)}.mus .also::before{background:#94606a}.mus dd{color:var(--ink);font-weight:600;line-height:1.35}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -112,6 +114,19 @@ const EX={
 };
 // One form tutorial per exercise (YouTube video ids)
 const VIDEO={bench:'Ch456viTiZQ',incline:'sh5ZsRpEZCw',fly:'NntUG6mmIZg',rope:'JBYL3-QSUpE',ohext:'dG8GBwTi934',shpress:'WKEl69bIGus',ohp:'bj53-0DYKFo',deck:'m75WN7wzNMI',pulldown:'AKl1em_pH_c',pullup:'TMnxKjdYcME',row:'cAeBmvpt31A',pullover:'3sNc3hgtyjM',lateral:'aHbwNLoae88',curl:'ykJmrZ5v0Oo',side:'CFBZ4jN1CMI',face:'eTCBSFlCJ_s',legpress:'CHPHn-OnTqE',rdl:'EVDcU5bAZSU',legext:'F1JfmctnmTE',legcurl:'SjqyLjxSlCY',calf:'7ti1VEuyyBQ',crunch:'NJQROeaBiVE',knee:'4Oml9PjcEiw'};
+// Muscles worked: [main, helping]
+const MUS={bench:['cu cl','fd tr'],incline:['cu','cl fd tr'],fly:['cu cl','fd'],rope:['tr',''],ohext:['tr',''],shpress:['fd sd','tr cu'],ohp:['fd','sd tr tz ab'],deck:['rd','ub'],pulldown:['la','ub bi rd'],pullup:['la','ub bi fa'],row:['ub la','bi rd'],pullover:['la','tr'],lateral:['sd','tz'],curl:['bi','fa'],side:['bi','fa'],face:['rd ub','tz'],legpress:['qu gl','ha'],rdl:['ha gl','lb'],legext:['qu',''],legcurl:['ha','ca'],calf:['ca',''],crunch:['ab','ob'],knee:['ab','hf ob']};
+const MN={cu:'Upper chest',cl:'Lower chest',fd:'Front shoulders',sd:'Side shoulders',rd:'Rear shoulders',tr:'Triceps',bi:'Biceps',fa:'Forearms',ab:'Abs',ob:'Side abs',hf:'Hip flexors',tz:'Traps',ub:'Upper back',la:'Lats',lb:'Lower back',gl:'Glutes',qu:'Front thighs',ha:'Hamstrings',ca:'Calves'};
+// Left half of each view; the right half is the mirror image
+const ARM=[['fa','M19.5 73L26.5 73Q26 84 22.5 95L17.5 95Q16 83 19.5 73Z'],['','M17.5 96.5L22.5 96.5Q23 104 19.5 106Q15.5 103 17.5 96.5Z']];
+const FRONT=[['','M49.5 24L45 24L45 29Q41 33 34 35L49.5 36.5Z'],['cu','M49 38L35 37Q31 40 30.5 44Q40 44 49 47Z'],['cl','M49 48.5Q40 45.5 30.5 45.5Q29.5 52 33 55Q41 59 49 55.5Z'],['fd','M33.5 36.7Q28 36.5 25.5 41L24.5 50L28.5 48.5Q29.5 41 33.5 36.7Z'],['sd','M28.5 36.3Q20 37 19 46L19.5 52L23 50.5L24 41Q25.5 37.7 28.5 36.3Z'],['bi','M19.8 53.5L28.5 50.2Q30 60 27 71.5L19.8 71.5Q17 62 19.8 53.5Z'],...ARM,
+ ['ab','M49.3 58.5Q43 60 41.5 61.5L41.5 67L49.3 67Z'],['ab','M49.3 68.3L41.5 68.3L41.5 75L49.3 75Z'],['ab','M49.3 76.3L41.5 76.3L41.7 83L49.3 83Z'],['ab','M49.3 84.3L41.7 84.3Q42.5 94 49.3 99Z'],['ob','M32.5 56.5L40 61L40.3 84Q41 91 44 95.5L36 90Q36 80 34.5 74Q32 65 32.5 56.5Z'],
+ ['hf','M35.7 91.5L45 98L49.5 101.5L49.5 106.5L34 102Q34.5 96 35.7 91.5Z'],['qu','M33.6 103.7L48.8 108.3Q49 126 45.5 146L36 146Q30 125 33.6 103.7Z'],['','M36.5 147.5L45 147.5L45 155L36.5 155Z'],['','M36 156.5L45.3 156.5Q46.5 170 42.8 188L38.5 188Q34 172 36 156.5Z'],['','M38.3 189.5L43 189.5L44 196L35 196Z']];
+const BACK=[['tz','M49.5 24L45 24L45 29Q41 33 32 36L41 42L49.5 60Z'],['rd','M30.5 36.5Q20 36 19 46L19.5 52Q28 49 32.5 41.5Q33.5 38 30.5 36.5Z'],['ub','M34 40.5L40 43.5L47 58.5L31.5 52Q30.5 46 34 40.5Z'],['la','M31.5 53.7L47.3 60.3L49.3 64L49.3 80L40 86Q33.5 72 31.5 53.7Z'],['tr','M19.8 53.5L28.5 49.5Q30 60 27 71.5L19.8 71.5Q17 62 19.8 53.5Z'],...ARM,
+ ['lb','M49.3 81.8L40 87.8L38 96.5L49.3 99.5Z'],['gl','M49.3 101.2L37.5 98Q32 105 33.3 114Q41 121 49.3 116.5Z'],['ha','M33 116.5Q41 123 48.8 119Q48.8 135 45.5 149L36 149Q31 132 33 116.5Z'],['ca','M36 151L45.5 151Q49 164 44 177L38.5 177Q32.5 164 36 151Z'],['','M38.5 178.5L43.7 178.5L43 190L39 190Z'],['','M38.5 191.5L43.3 191.5L44 196L36 196Z']];
+function muscles(id){const[a,b]=MUS[id].map(x=>x.split(' ').filter(Boolean)),names=x=>{const t=x.map(k=>MN[k]);if(x.includes('cu')&&x.includes('cl'))t.splice(0,2,'Chest');return t.map((n,i)=>i?n.toLowerCase():n).join(', ')};
+ const half=P=>P.map(([k,d])=>`<path d="${d}" class="${a.includes(k)?'m1':b.includes(k)?'m2':''}"/>`).join(''),fig=(P,x,l)=>`<g transform="translate(${x})"><ellipse cx="50" cy="13" rx="8" ry="10"/>${half(P)}<g transform="matrix(-1 0 0 1 100 0)">${half(P)}</g><text x="50" y="210" text-anchor="middle">${l}</text></g>`;
+ return{main:names(a),also:names(b),svg:`<svg viewBox="12 0 156 214" aria-hidden="true">${fig(FRONT,0,'Front')}${fig(BACK,80,'Back')}</svg>`}}
 const W={
  P1:{n:'Push 1',f:'Chest + triceps',c:'p',ex:['bench','incline','fly','rope','ohext','knee']},
  P2:{n:'Push 2',f:'Chest + shoulders',c:'p',ex:['incline','bench','shpress','ohp','deck','knee']},
@@ -429,12 +444,12 @@ const head=inner=>`<div class="in top">${inner}</div>`;
 const tick=(attr,on,lab)=>`<button class="tick${on?' on':''}" ${attr} aria-pressed="${!!on}" aria-label="${lab}">✓</button>`;
 const foot='<p class="mut small" id="st" style="margin-top:28px;text-align:center"></p>';
 function exercise(id,isOpen){
- const e=EX[id],r=rec(view),n=setsFor(id,view),st=(r.sets||{})[id]||[],ok=st.slice(0,n).filter(x=>x&&x.ok).length;
- let h=`<article class="card ex${ok>=n?' done':''}" id="x-${id}"><div class="exh"><button data-ex-open="${id}" aria-expanded="${isOpen}"><span class="tile">${isOpen?'':figSVG(e.p,esc(e.n))}</span><span><h3>${e.n}</h3><span class="mut small">${n} × ${e.r}${ok?`, ${ok} done`:''}</span></span></button><a class="vid" href="${video(id)}" target="_blank" rel="noopener" aria-label="Video: proper form for ${e.n}">${PLAY}Video</a></div>`;
+ const e=EX[id],mu=muscles(id),r=rec(view),n=setsFor(id,view),st=(r.sets||{})[id]||[],ok=st.slice(0,n).filter(x=>x&&x.ok).length;
+ let h=`<article class="card ex${ok>=n?' done':''}" id="x-${id}"><div class="exh"><button data-ex-open="${id}" aria-expanded="${isOpen}"><span class="tile">${isOpen?'':figSVG(e.p,esc(e.n))}</span><span><h3>${e.n}</h3><span class="mut small">${mu.main}<br>${n} × ${e.r}${ok?`, ${ok} done`:''}</span></span></button><a class="vid" href="${video(id)}" target="_blank" rel="noopener" aria-label="Video: proper form for ${e.n}">${PLAY}Video</a></div>`;
  if(isOpen){
   const L=lastTime(id,view),t=topRep(e.r),up=L&&L.a.length>=Math.min(n,2)&&L.a.every(x=>x.r>=t),pw=L?L.a.map(x=>x.w).find(x=>x!=null):null;
   h=h.replace('<span class="tile"></span>','').replace('<div class="exh"><button','<div class="exh"><button style="display:block;padding-left:6px"');
-  h+=`<div class="exb"><div class="tile">${figSVG(e.p,esc(e.n))}</div><ol>${PAT[e.p].cues.map(c=>`<li>${c}</li>`).join('')}</ol><p class="small${up?' up':' mut'}">${!L&&e.bw?'Use your bodyweight and leave kg empty. Add weight once every set reaches '+t+'.':!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`} Rest ${e.h?'2–3':'1–1½'} min.</p>`;
+  h+=`<div class="exb"><div class="tile">${figSVG(e.p,esc(e.n))}</div><div class="mus">${mu.svg}<dl><dt>Main muscles</dt><dd>${mu.main}</dd>${mu.also?`<dt class="also">Also working</dt><dd>${mu.also}</dd>`:''}</dl></div><ol>${PAT[e.p].cues.map(c=>`<li>${c}</li>`).join('')}</ol><p class="small${up?' up':' mut'}">${!L&&e.bw?'Use your bodyweight and leave kg empty. Add weight once every set reaches '+t+'.':!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`} Rest ${e.h?'2–3':'1–1½'} min.</p>`;
   for(let i=0;i<n;i++){const x=st[i]||{};h+=`<div class="set"><span>${i+1}</span><label><input type="number" inputmode="decimal" min="0" step="0.5" id="w-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="w" value="${x.w??''}" placeholder="${pw??''}" aria-label="${e.n} set ${i+1} weight"><span>kg</span></label><label><input type="number" inputmode="numeric" min="0" id="r-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="r" value="${x.r??''}" placeholder="${t}" aria-label="${e.n} set ${i+1} reps"><span>reps</span></label>${tick(`data-set="${id}" data-i="${i}"`,x.ok,'Set '+(i+1)+' done')}</div>`}
   h+='</div>'}
  return h+'</article>';
@@ -528,12 +543,14 @@ function chart(){
 }
 // ---------- Rest timer ----------
 const $=id=>document.getElementById(id),tm=$('timer');let tEnd=0,tInt=null;
-const stopT=()=>{clearInterval(tInt);tm.classList.remove('show','over')};
+const TK='ppl-rest',keepT=()=>{try{localStorage.setItem(TK,tEnd)}catch(e){}};
+const stopT=()=>{try{localStorage.removeItem(TK)}catch(e){}clearInterval(tInt);tm.classList.remove('show','over')};
 function tickT(){const l=Math.ceil((tEnd-Date.now())/1000);if(l<-20)return stopT();
  if(l<=0){if(!tm.classList.contains('over')){tm.classList.add('over');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}$('tl').textContent='Next set';$('tv').textContent='Go'}
  else{$('tl').textContent='Rest';$('tv').textContent=Math.floor(l/60)+':'+pad(l%60)}}
-function startT(sec){tEnd=Date.now()+sec*1e3;tm.classList.remove('over');tm.classList.add('show');clearInterval(tInt);tInt=setInterval(tickT,250);tickT()}
-$('tp').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+3e4;tm.classList.remove('over');tickT()};$('ts').onclick=stopT;
+function startT(sec){tEnd=Date.now()+sec*1e3;showT()}
+function showT(){keepT();tm.classList.remove('over');tm.classList.add('show');clearInterval(tInt);tInt=setInterval(tickT,250);tickT()}
+$('tp').onclick=()=>{tEnd=Math.max(tEnd,Date.now())+3e4;keepT();tm.classList.remove('over');tickT()};$('ts').onclick=stopT;
 // ---------- Events ----------
 const app=$('app'),V={today:vToday,progress:vProgress,plan:vPlan};
 const tab=()=>V[location.hash.slice(1)]?location.hash.slice(1):'today';
@@ -588,6 +605,7 @@ app.addEventListener('change',e=>{
  else if(t.id==='restd')keep(()=>{S.rest=+t.value;save('settings')});
 });
 render();
+try{const t=+localStorage.getItem(TK);if(t>Date.now()&&t<Date.now()+36e5){tEnd=t;showT()}}catch(e){}
 }
 </script>
 </body>

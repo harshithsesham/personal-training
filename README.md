@@ -5,7 +5,7 @@ Two one-page apps to open every day. No install and no backend: open the HTML fi
 ## Push Pull Legs Tracker (`push-pull-legs/index.html`)
 
 - Push 1 (chest + triceps), Pull 1, Legs, Push 2 (chest + shoulders), Pull 2, Legs, run in order over five lifting days, plus one jogging day and one rest day. A missed session waits for the next lifting day.
-- Opens on today: workout, protein, fiber, calories and water on one dark screen. Every exercise has a stick-figure demo, a form video link, set logging and a rest timer.
+- Opens on today: workout, protein, fiber, calories and water on one dark screen. Every exercise has a stick-figure demo, a body figure of the muscles worked, a form video link, set logging and a rest timer.
 - Daily totals for protein (120 g goal), fiber (30 g), calories (2,200, a suggestion) and water (3–3.5 L), with quick-add buttons and common foods. Goals can be changed in Settings. Meals logged in earlier versions still count.
 - Food by photo or text: on claude.ai, Claude estimates the protein, fiber and calories of each food, and you correct the numbers before adding them. Photos are not stored. Opened as a plain file, the app hides this and keeps the manual buttons.
 - Progress charts, personal bests and the evidence behind the numbers.
