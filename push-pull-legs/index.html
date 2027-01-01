@@ -89,7 +89,8 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 // ---------- Workouts. a:1 marks an exercise that was not in the original drawing ----------
 const EX={
  bench:{n:'Bench press',s:3,r:'12–15',h:1,p:'bench',m:'Chest'},
- incline:{n:'Incline dumbbell press',s:3,r:'12–15',h:1,p:'incline',m:'Chest'},
+ dbbench:{n:'Dumbbell bench press',s:3,r:'12–15',h:1,p:'dbbench',m:'Chest',db:1}, // shown in place of bench unless the barbell is chosen
+ incline:{n:'Incline dumbbell press',s:3,r:'12–15',h:1,p:'incline',m:'Chest',db:1},
  fly:{n:'Flies',s:3,r:'12–15',p:'fly',m:'Chest'},
  rope:{n:'Rope pressdown',s:3,r:'10–15',p:'pressdown',m:'Triceps'},
  ohext:{n:'Overhead rope extension',s:3,r:'10–15',p:'overhead',m:'Triceps',a:1},
@@ -113,9 +114,9 @@ const EX={
  knee:{n:'Hanging knee raise',s:3,r:'8–15',p:'knee',m:'Abs',a:1,bw:1}
 };
 // One form tutorial per exercise (YouTube video ids)
-const VIDEO={bench:'Ch456viTiZQ',incline:'sh5ZsRpEZCw',fly:'NntUG6mmIZg',rope:'JBYL3-QSUpE',ohext:'dG8GBwTi934',shpress:'WKEl69bIGus',ohp:'bj53-0DYKFo',deck:'m75WN7wzNMI',pulldown:'AKl1em_pH_c',pullup:'TMnxKjdYcME',row:'cAeBmvpt31A',pullover:'3sNc3hgtyjM',lateral:'aHbwNLoae88',curl:'ykJmrZ5v0Oo',side:'CFBZ4jN1CMI',face:'eTCBSFlCJ_s',legpress:'CHPHn-OnTqE',rdl:'EVDcU5bAZSU',legext:'F1JfmctnmTE',legcurl:'SjqyLjxSlCY',calf:'7ti1VEuyyBQ',crunch:'NJQROeaBiVE',knee:'4Oml9PjcEiw'};
+const VIDEO={bench:'Ch456viTiZQ',dbbench:'YQ2s_Y7g5Qk',incline:'sh5ZsRpEZCw',fly:'NntUG6mmIZg',rope:'JBYL3-QSUpE',ohext:'dG8GBwTi934',shpress:'WKEl69bIGus',ohp:'bj53-0DYKFo',deck:'m75WN7wzNMI',pulldown:'AKl1em_pH_c',pullup:'TMnxKjdYcME',row:'cAeBmvpt31A',pullover:'3sNc3hgtyjM',lateral:'aHbwNLoae88',curl:'ykJmrZ5v0Oo',side:'CFBZ4jN1CMI',face:'eTCBSFlCJ_s',legpress:'CHPHn-OnTqE',rdl:'EVDcU5bAZSU',legext:'F1JfmctnmTE',legcurl:'SjqyLjxSlCY',calf:'7ti1VEuyyBQ',crunch:'NJQROeaBiVE',knee:'4Oml9PjcEiw'};
 // Muscles worked: [main, helping]
-const MUS={bench:['cu cl','fd tr'],incline:['cu','cl fd tr'],fly:['cu cl','fd'],rope:['tr',''],ohext:['tr',''],shpress:['fd sd','tr cu'],ohp:['fd','sd tr tz ab'],deck:['rd','ub'],pulldown:['la','ub bi rd'],pullup:['la','ub bi fa'],row:['ub la','bi rd'],pullover:['la','tr'],lateral:['sd','tz'],curl:['bi','fa'],side:['bi','fa'],face:['rd ub','tz'],legpress:['qu gl','ha'],rdl:['ha gl','lb'],legext:['qu',''],legcurl:['ha','ca'],calf:['ca',''],crunch:['ab','ob'],knee:['ab','hf ob']};
+const MUS={bench:['cu cl','fd tr'],dbbench:['cu cl','fd tr'],incline:['cu','cl fd tr'],fly:['cu cl','fd'],rope:['tr',''],ohext:['tr',''],shpress:['fd sd','tr cu'],ohp:['fd','sd tr tz ab'],deck:['rd','ub'],pulldown:['la','ub bi rd'],pullup:['la','ub bi fa'],row:['ub la','bi rd'],pullover:['la','tr'],lateral:['sd','tz'],curl:['bi','fa'],side:['bi','fa'],face:['rd ub','tz'],legpress:['qu gl','ha'],rdl:['ha gl','lb'],legext:['qu',''],legcurl:['ha','ca'],calf:['ca',''],crunch:['ab','ob'],knee:['ab','hf ob']};
 const MN={cu:'Upper chest',cl:'Lower chest',fd:'Front shoulders',sd:'Side shoulders',rd:'Rear shoulders',tr:'Triceps',bi:'Biceps',fa:'Forearms',ab:'Abs',ob:'Side abs',hf:'Hip flexors',tz:'Traps',ub:'Upper back',la:'Lats',lb:'Lower back',gl:'Glutes',qu:'Front thighs',ha:'Hamstrings',ca:'Calves'};
 // Left half of each view; the right half is the mirror image
 const ARM=[['fa','M19.5 73L26.5 73Q26 84 22.5 95L17.5 95Q16 83 19.5 73Z'],['','M17.5 96.5L22.5 96.5Q23 104 19.5 106Q15.5 103 17.5 96.5Z']];
@@ -204,6 +205,8 @@ const PAT={
  jog:{A:{hx:80,hy:62,t:170,ua:-45,fa:45,th:38,sh:2,th2:-22,sh2:-75,ft2:0},B:{th:-22,sh:-75,ft:0,ua:40,fa:130,th2:38,sh2:2,ft2:90},cues:[]},
  bench:{A:{hx:70,hy:78,t:-90,ua:40,fa:180,th:80,sh:0},B:{ua:180,fa:180},s:R(16,81,82,5)+E(24,86,24,106)+E(90,86,90,106),p:j=>`<circle cx="${f1(j.wr[0])}" cy="${f1(j.wr[1])}" r="8" class="wt"/>`,
   cues:['Feet flat, squeeze your shoulder blades back and down.','Lower the bar to the middle of your chest, elbows about 45° from your body.','Press up until arms are straight. Control every rep.']},
+ dbbench:{A:{hx:70,hy:78,t:-90,ua:40,fa:180,th:80,sh:0},B:{ua:180,fa:180},s:R(16,81,82,5)+E(24,86,24,106)+E(90,86,90,106),p:j=>DB(j.wr),
+  cues:['Start with the dumbbells on your thighs, then lie back and bring them to your chest. Feet flat.','Lower until your hands are level with your chest, elbows about 45° from your body.','Press up until your arms are straight, dumbbells over your shoulders. Control every rep.']},
  incline:{A:{hx:78,hy:84,t:-125,ua:20,fa:170,th:90,sh:0},B:{ua:165,fa:172},s:E(75,90,45,69)+E(70,90,96,90)+E(82,90,82,106),p:j=>DB(j.wr),
   cues:['Set the bench to about 30°.','Lower to your upper chest, elbows slightly tucked.','Press straight up over your shoulders.']},
  pulldown:{A:{hx:78,hy:84,t:180,ua:175,fa:180,th:90,sh:0},B:{t:195,ua:-15,fa:160},s:R(62,87,32,5)+E(78,92,78,106)+R(92,76,16,4)+`<circle cx="80" cy="4" r="3" class="eqf"/>`,p:j=>ln([80,4],j.wr,'cb')+ln([j.wr[0]-16,j.wr[1]],[j.wr[0]+16,j.wr[1]],'bar'),
@@ -299,7 +302,7 @@ function cleanDay(r){
 }
 function cleanAll(j){
  if(!j||typeof j!=='object'||!isDate(j.start)||typeof j.days!=='object')return null;
- const s=fresh();s.start=j.start;s.u=num(j.u)||0;for(const[k,hi]of[['pg',400],['fg',150],['cg',6000]]){const v=num(j[k]);if(v>=1&&v<=hi)s[k]=Math.round(v)}
+ const s=fresh();s.start=j.start;if(j.bb===true)s.bb=true;s.u=num(j.u)||0;for(const[k,hi]of[['pg',400],['fg',150],['cg',6000]]){const v=num(j[k]);if(v>=1&&v<=hi)s[k]=Math.round(v)}
  for(const k of['jog','rest'])if(Number.isInteger(j[k])&&j[k]>=0&&j[k]<7)s[k]=j[k];
  for(const d in j.days)if(isDate(d))s.days[d]=cleanDay(j.days[d]);
  return s;
@@ -315,7 +318,7 @@ const docOf=k=>db.collection('data/users/'+uid).doc(k==='settings'?'settings':'d
 async function push(){
  if(!ready||pushing)return;pushing=true;
  while(dirty.size){const k=[...dirty][0];dirty.delete(k);
-  try{await docOf(k).set(JSON.parse(JSON.stringify(k==='settings'?{start:S.start,jog:S.jog,rest:S.rest,pg:S.pg,fg:S.fg,cg:S.cg,u:S.u}:S.days[k])));sync='synced'}
+  try{await docOf(k).set(JSON.parse(JSON.stringify(k==='settings'?{start:S.start,jog:S.jog,rest:S.rest,pg:S.pg,fg:S.fg,cg:S.cg,bb:!!S.bb,u:S.u}:S.days[k])));sync='synced'}
   catch(e){dirty.add(k);sync='local';break}}
  pushing=false;status();
 }
@@ -324,7 +327,7 @@ async function pull(){
  if(q.metadata&&q.metadata.fromCache&&!q.docs.length)return false;
  let changed=false;const seen={};
  for(const d of q.docs){const v=d.data();
-  if(d.id==='settings'){seen.settings=v.u||0;if((v.u||0)>S.u&&isDate(v.start)){const c=cleanAll({...v,days:{}});S.start=c.start;S.jog=c.jog;S.rest=c.rest;S.pg=c.pg;S.fg=c.fg;S.cg=c.cg;S.u=c.u;changed=true}}
+  if(d.id==='settings'){seen.settings=v.u||0;if((v.u||0)>S.u&&isDate(v.start)){const c=cleanAll({...v,days:{}});S.start=c.start;S.jog=c.jog;S.rest=c.rest;S.pg=c.pg;S.fg=c.fg;S.cg=c.cg;S.bb=!!c.bb;S.u=c.u;changed=true}}
   else{const k=d.id.slice(4);if(!isDate(k))continue;seen[k]=v.u||0;if(!S.days[k]||seen[k]>S.days[k].u){S.days[k]=cleanDay(v);changed=true}}}
  for(const k in S.days)if(S.days[k].u>(seen[k]||0))dirty.add(k);
  if(S.u>(seen.settings||0))dirty.add('settings');
@@ -355,7 +358,11 @@ function planOf(date){
 const week=s=>Math.floor(diff(s,S.start)/7)+1;
 const intro=s=>week(s)<=2;
 const setsFor=(id,s)=>intro(s)?Math.max(2,EX[id].s-1):EX[id].s;
-const setCount=(s,P)=>{let t=0,ok=0;if(P.w)for(const id of P.w.ex){const n=setsFor(id,s);t+=n;ok+=((rec(s).sets||{})[id]||[]).slice(0,n).filter(x=>x&&x.ok).length}return{t,ok}};
+// Bench press: dumbbells unless Settings say barbell (bb). A day with logged sets keeps the kind it was logged with.
+const used=(s,id)=>((rec(s).sets||{})[id]||[]).some(x=>x&&(x.ok||x.w!=null||x.r!=null));
+const benchOf=s=>used(s,'dbbench')?'dbbench':used(s,'bench')?'bench':S.bb?'bench':'dbbench';
+const exs=(P,s)=>P.w.ex.map(id=>id==='bench'?benchOf(s):id);
+const setCount=(s,P)=>{let t=0,ok=0;if(P.w)for(const id of exs(P,s)){const n=setsFor(id,s);t+=n;ok+=((rec(s).sets||{})[id]||[]).slice(0,n).filter(x=>x&&x.ok).length}return{t,ok}};
 const topRep=r=>Math.max(...r.match(/\d+/g).map(Number));
 function lastTime(id,before){for(const d of Object.keys(S.days).filter(d=>d<before).sort().reverse()){const a=((S.days[d].sets||{})[id]||[]).filter(x=>x&&x.ok&&x.r);if(a.length)return{d,a}}return null}
 // ---------- Food maths ----------
@@ -449,7 +456,7 @@ function exercise(id,isOpen){
  if(isOpen){
   const L=lastTime(id,view),t=topRep(e.r),up=L&&L.a.length>=Math.min(n,2)&&L.a.every(x=>x.r>=t),pw=L?L.a.map(x=>x.w).find(x=>x!=null):null;
   h=h.replace('<span class="tile"></span>','').replace('<div class="exh"><button','<div class="exh"><button style="display:block;padding-left:6px"');
-  h+=`<div class="exb"><div class="tile">${figSVG(e.p,esc(e.n))}</div><div class="mus">${mu.svg}<dl><dt>Main muscles</dt><dd>${mu.main}</dd>${mu.also?`<dt class="also">Also working</dt><dd>${mu.also}</dd>`:''}</dl></div><ol>${PAT[e.p].cues.map(c=>`<li>${c}</li>`).join('')}</ol><p class="small${up?' up':' mut'}">${!L&&e.bw?'Use your bodyweight and leave kg empty. Add weight once every set reaches '+t+'.':!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`} Rest ${e.h?'2–3':'1–1½'} min.</p>`;
+  h+=`<div class="exb">${id==='bench'||id==='dbbench'?`<div class="opts" role="group" aria-label="Equipment" style="margin:0 0 10px">${[['dbbench','Dumbbells'],['bench','Barbell']].map(([k,l])=>`<button data-bench="${k}" aria-pressed="${k===id}">${l}</button>`).join('')}</div>`:''}<div class="tile">${figSVG(e.p,esc(e.n))}</div><div class="mus">${mu.svg}<dl><dt>Main muscles</dt><dd>${mu.main}</dd>${mu.also?`<dt class="also">Also working</dt><dd>${mu.also}</dd>`:''}</dl></div><ol>${PAT[e.p].cues.map(c=>`<li>${c}</li>`).join('')}</ol><p class="small${up?' up':' mut'}">${!L&&e.bw?'Use your bodyweight and leave kg empty. Add weight once every set reaches '+t+'.':!L?'First time: pick a weight you could lift about '+(t+3)+' times.':up?`Every set reached ${t} last time. Go up one weight step.`:`Last time (${shortD(L.d)}): ${pw!=null?pw+' kg × ':''}${L.a.map(x=>x.r).join(', ')}`} Rest ${e.h?'2–3':'1–1½'} min.</p>${e.db?'<p class="small"><b>Enter the weight of one dumbbell.</b> For two 14 kg dumbbells, type 14.</p>':''}`;
   for(let i=0;i<n;i++){const x=st[i]||{};h+=`<div class="set"><span>${i+1}</span><label><input type="number" inputmode="decimal" min="0" step="0.5" id="w-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="w" value="${x.w??''}" placeholder="${pw??''}" aria-label="${e.n} set ${i+1} weight"><span>kg</span></label><label><input type="number" inputmode="numeric" min="0" id="r-${id}-${i}" data-ex="${id}" data-i="${i}" data-k="r" value="${x.r??''}" placeholder="${t}" aria-label="${e.n} set ${i+1} reps"><span>reps</span></label>${tick(`data-set="${id}" data-i="${i}"`,x.ok,'Set '+(i+1)+' done')}</div>`}
   h+='</div>'}
  return h+'</article>';
@@ -459,8 +466,8 @@ function vToday(){
  const P=planOf(view),r=rec(view),c=setCount(view,P);
  let h=head(`${strip()}<div class="hero"><div><p class="mut">${longDate(view)}</p><h1>${title(P)}</h1><p class="mut">${P.pre?'Food and water can start now':P.k==='lift'?P.w.f:P.k==='jog'?'40 minutes easy':'Eat, drink, sleep'}</p></div>${P.k==='lift'?ring(c.ok,c.t,'sets'):''}</div>`)+`<main class="in">${fuel(P)}<h2>${P.k==='lift'?'Workout':'Movement'}</h2>`;
  if(P.k==='lift'){
-  if(openEx===undefined)openEx=P.w.ex.find(setsLeft)||null;
-  h+=`<p class="mut small">${intro(view)?'Weeks 1–2: stop each set with 3–4 good reps left.':'Finish most sets with 1–3 good reps left.'} Warm up for 5 minutes first.</p>`+P.w.ex.map(id=>exercise(id,openEx===id)).join('')}
+  if(openEx===undefined)openEx=exs(P,view).find(setsLeft)||null;
+  h+=`<p class="mut small">${intro(view)?'Weeks 1–2: stop each set with 3–4 good reps left.':'Finish most sets with 1–3 good reps left.'} Warm up for 5 minutes first.</p>`+exs(P,view).map(id=>exercise(id,openEx===id)).join('')}
  if(P.k==='jog')h+=`<div class="card"><div class="tile" style="height:190px;margin-bottom:12px">${figSVG('jog','Jogging')}</div><div class="row">${tick('data-tog="jog"',r.jog,'Jog done')}<div class="g"><h3>Jog, 40 minutes</h3><span class="mut small">You should still be able to talk.</span></div></div><ol><li>Walk briskly for 5 minutes.</li><li>Jog for 30 minutes, or alternate 2 minutes jogging and 1 minute walking.</li><li>Walk 5 minutes to cool down.</li></ol></div>`;
  else h+=`<div class="card row">${tick('data-tog="walk"',r.walk,'Walk done')}<div class="g"><h3>${P.k==='rest'?'Easy walk, if you like':'Brisk walk, 15 minutes'}</h3><span class="mut small">${P.k==='rest'?'No training today.':'After lifting, or any time today.'}</span></div></div>`;
  h+=`<h2>Check-in</h2><div class="card g2">${[['weight','Weight (kg)','0.1'],['waist','Waist (cm)','0.5'],['sleep','Sleep (hours)','0.5']].map(([k,l,s])=>`<label class="f">${l}<input id="b-${k}" type="number" inputmode="decimal" min="0" step="${s}" data-body="${k}" value="${r[k]??''}"></label>`).join('')}</div>
@@ -517,7 +524,7 @@ function vPlan(){
  const opt=(sel,skip)=>cols.filter(d=>d!==skip).map(d=>`<option value="${d}"${d===sel?' selected':''}>${DAYN[d]}</option>`).join('');
  return head(`<h1>Your plan</h1><p class="mut">Five lifting days, one jog, one rest day.</p>`)+`<main class="in">
 <p>Push 1, Pull 1, Legs, Push 2, Pull 2, Legs, then again. With five lifting days, each week picks up where the last one stopped. After six weeks the pattern repeats.</p><div class="card seq">${seq}</div>
- <h2>Workouts</h2>${Object.values(W).map(w=>`<details class="card"><summary>${w.n}: ${w.f.toLowerCase()}</summary><table>${w.ex.map(id=>`<tr><td>${EX[id].n}${EX[id].a?' <span class="mut small">(added)</span>':''}</td><td>${EX[id].s} × ${EX[id].r}</td></tr>`).join('')}</table></details>`).join('')}
+ <h2>Workouts</h2>${Object.values(W).map(w=>`<details class="card"><summary>${w.n}: ${w.f.toLowerCase()}</summary><table>${w.ex.map(id=>`<tr><td>${EX[id].n}${id==='bench'?' (dumbbells or barbell)':''}${EX[id].a?' <span class="mut small">(added)</span>':''}</td><td>${EX[id].s} × ${EX[id].r}</td></tr>`).join('')}</table></details>`).join('')}
  <h2>More</h2>
  <details class="card"><summary>The road to the goal look</summary><p>Visible abs, a fuller upper chest, wider shoulders and back. That takes less fat and more muscle, in this order.</p>
  <div><h3 style="margin-top:14px">1. Get lean: about months 1–4</h3><p>Lose 0.3–0.5 kg a week, about 5–6 kg in total, while every lift climbs. Go by your waist and the mirror more than the exact weight.</p></div>
@@ -564,6 +571,8 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go){view=d.go;if(!A.busy&&!A.rows)A.msg='';openEx=undefined;render();return}
  if(d.exOpen){keep(()=>{openEx=openEx===d.exOpen?null:d.exOpen});return}
+ if(d.bench){const to=d.bench,from=to==='bench'?'dbbench':'bench';if(benchOf(view)===to)return;
+  keep(()=>{const r=day(view);if(used(view,from)&&!used(view,to)){r.sets[to]=r.sets[from];delete r.sets[from];save(view)}S.bb=to==='bench';save('settings');openEx=to});return}
  if(d.water)return upd(r=>{r.water=Math.max(0,(r.water||0)+ +d.water)});
  if(d.tog)return upd(r=>{r[d.tog]=!r[d.tog]});
  if(d.add)return log(d.add==='p'?+d.g:0,d.add==='f'?+d.g:0,d.add==='k'?+d.g:null);
@@ -574,7 +583,7 @@ app.addEventListener('click',e=>{
    if(x.ok){if(x.w==null){const v=num($('w-'+id+'-'+i).placeholder)??(i?a[i-1].w:null);if(v!=null)x.w=v}if(x.r==null)x.r=topRep(EX[id].r);startT(EX[id].h?150:75)}
    else if(!lifted(view)&&typeof r.plan==='number'&&basePlan(view)==='lift')delete r.plan});
   // last set of an exercise: open the next unfinished one
-  if(!setsLeft(id)&&lifted(view)){const ex=planOf(view).w.ex,q=ex.indexOf(id),nx=ex.slice(q+1).find(setsLeft)||ex.find(setsLeft)||null;openEx=nx;render();$('x-'+(nx||id)).scrollIntoView({behavior:RM?'auto':'smooth',block:nx?'start':'center'})}
+  if(!setsLeft(id)&&lifted(view)){const ex=exs(planOf(view),view),q=ex.indexOf(id),nx=ex.slice(q+1).find(setsLeft)||ex.find(setsLeft)||null;openEx=nx;render();$('x-'+(nx||id)).scrollIntoView({behavior:RM?'auto':'smooth',block:nx?'start':'center'})}
   return}
  if(b.id==='aigo'){estimate();return}
  if(b.id==='aistop'){A.ctl&&A.ctl.abort();return}
